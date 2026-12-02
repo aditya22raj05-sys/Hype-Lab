@@ -1,0 +1,2146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hype Lab Media — Agency OS | BLUPRINT</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            bgMain: '#090A0D',
+            bgSidebar: '#101115',
+            bgCard: '#17181E',
+            bgElevated: '#1F2129',
+            accentOrange: '#FF5A1F',
+            accentPurple: '#713BCA',
+            textPrimary: '#F5F5F7',
+            textSecondary: '#A1A1AA',
+            borderSubtle: '#292A31',
+            borderInteractive: '#3D3F4A',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+    }
+    body {
+      background-color: #F8F9FB;
+      color: #18181B;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+      letter-spacing: -0.02em;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F4F4F5;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D4D4D8;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #A1A1AA;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#F8F9FB] text-[#18181B] antialiased selection:bg-[#FF5A1F]/20 selection:text-[#18181B]">
+  <div id="app" class="flex min-h-screen w-full">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="mobile-backdrop" class="fixed inset-0 z-40 hidden bg-black/70 backdrop-blur-sm lg:hidden"></div>
+
+    <!-- Left Sidebar -->
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 flex w-64 -translate-x-full flex-col border-r border-[#E4E4E7] bg-white transition-transform duration-200 lg:static lg:translate-x-0">
+      <!-- Brand Header -->
+      <div class="flex h-16 items-center justify-between border-b border-[#E4E4E7] px-5">
+        <div class="flex items-center gap-3">
+          <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-[#FF5A1F] text-white shadow-sm">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+            </svg>
+          </div>
+          <div>
+            <div class="font-display text-sm font-bold tracking-tight text-[#18181B]">HYPE LAB MEDIA</div>
+            <div class="text-[11px] font-medium text-[#52525B]">Agency OS v1.0 · BLUPRINT</div>
+          </div>
+        </div>
+        <button id="close-sidebar-btn" type="button" class="flex h-10 w-10 items-center justify-center rounded-lg text-[#52525B] hover:bg-white hover:text-[#090A0D] lg:hidden" aria-label="Close navigation">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+
+      <!-- Navigation List -->
+      <nav id="sidebar-nav" class="flex-1 space-y-1 overflow-y-auto px-3 py-4" aria-label="Main navigation">
+        <!-- Populated by JS based on active role -->
+      </nav>
+
+      <!-- Sidebar Footer: Role Switcher Quick Info -->
+      <div class="border-t border-[#E4E4E7] p-4">
+        <div class="rounded-xl border border-[#E4E4E7] bg-white p-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-[#52525B]">Active Workspace Role</span>
+            <span id="sidebar-role-badge" class="shrink-0 whitespace-nowrap rounded-full bg-[#713BCA]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#6D28D9]">Super Admin</span>
+          </div>
+          <label for="role-switcher" class="sr-only">Switch User Role</label>
+          <select id="role-switcher" class="mt-2.5 w-full min-h-[40px] rounded-lg border border-[#D4D4D8] bg-[#F4F4F5] px-2.5 py-1.5 text-xs font-medium text-[#18181B] focus:border-[#FF5A1F] focus:outline-none">
+            <option value="super_admin">Super Admin (Full Access)</option>
+            <option value="account_manager">Account Manager</option>
+            <option value="creator">Content Creator / Editor</option>
+            <option value="client">Client Portal (Aarav Mehta)</option>
+          </select>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Shell -->
+    <div class="flex min-w-0 flex-1 flex-col">
+      <!-- Top Navigation -->
+      <header class="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-[#E4E4E7] bg-white/90 px-4 backdrop-blur-md lg:px-6">
+        <div class="flex items-center gap-3">
+          <button id="open-sidebar-btn" type="button" class="flex h-11 w-11 items-center justify-center rounded-lg border border-[#E4E4E7] bg-white text-[#18181B] hover:border-[#D4D4D8] lg:hidden" aria-label="Open navigation">
+            <i data-lucide="menu" class="h-5 w-5"></i>
+          </button>
+          <div class="relative hidden sm:block sm:w-72 md:w-80">
+            <i data-lucide="search" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#52525B]"></i>
+            <input id="global-search" type="search" placeholder="Search clients, leads, content, tasks..." class="h-10 w-full rounded-lg border border-[#D4D4D8] bg-white pl-9 pr-3 text-xs text-[#18181B] placeholder-[#71717A] focus:border-[#FF5A1F] focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          <button id="quick-create-btn" type="button" class="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[#FF5A1F] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#E04810] focus:outline-none focus:ring-2 focus:ring-[#FF5A1F]/50">
+            <i data-lucide="plus" class="h-4 w-4"></i>
+            <span class="hidden sm:inline">Quick Create</span>
+          </button>
+
+          <div class="relative">
+            <button id="notif-btn" type="button" class="relative flex h-10 w-10 items-center justify-center rounded-lg border border-[#E4E4E7] bg-white text-[#18181B] transition-colors hover:border-[#D4D4D8]" aria-label="Notifications">
+              <i data-lucide="bell" class="h-4 w-4"></i>
+              <span id="notif-dot" class="absolute right-2 top-2 h-2 w-2 rounded-full bg-[#FF5A1F]"></span>
+            </button>
+            <div id="notif-popover" class="absolute right-0 mt-2 hidden w-80 rounded-xl border border-[#E4E4E7] bg-white p-3 shadow-2xl">
+              <div class="flex items-center justify-between border-b border-[#E4E4E7] pb-2">
+                <span class="text-xs font-semibold text-[#18181B]">Agency Notifications</span>
+                <button id="mark-notifs-read" type="button" class="text-[11px] font-medium text-[#FF5A1F] hover:underline">Mark all read</button>
+              </div>
+              <div id="notif-list" class="mt-2 max-h-64 space-y-2 overflow-y-auto"></div>
+            </div>
+          </div>
+
+          <button id="help-btn" type="button" class="hidden h-10 w-10 items-center justify-center rounded-lg border border-[#E4E4E7] bg-white text-[#52525B] transition-colors hover:border-[#D4D4D8] hover:text-[#18181B] sm:flex" aria-label="Platform Guide">
+            <i data-lucide="help-circle" class="h-4 w-4"></i>
+          </button>
+
+          <div class="flex items-center gap-2.5 rounded-lg border border-[#E4E4E7] bg-white px-2.5 py-1.5">
+            <div id="user-avatar" class="flex h-7 w-7 items-center justify-center rounded-full bg-[#713BCA] text-xs font-bold text-white">RK</div>
+            <div class="hidden text-left md:block">
+              <div id="user-name-label" class="text-xs font-semibold leading-tight text-[#18181B]">Rohan Kulkarni</div>
+              <div id="user-title-label" class="text-[11px] leading-tight text-[#52525B]">Managing Partner</div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Mobile Search Bar -->
+      <div class="border-b border-[#E4E4E7] bg-[#F4F4F5] px-4 py-2.5 sm:hidden">
+        <div class="relative">
+          <i data-lucide="search" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#52525B]"></i>
+          <input id="mobile-search" type="search" placeholder="Search clients, leads, content..." class="h-10 w-full rounded-lg border border-[#D4D4D8] bg-white pl-9 pr-3 text-xs text-[#18181B] placeholder-[#71717A] focus:border-[#FF5A1F] focus:outline-none" />
+        </div>
+      </div>
+
+      <!-- Main Content Container -->
+      <main id="main-content" class="flex-1 p-4 lg:p-6">
+        <!-- Rendered dynamically by JS -->
+      </main>
+    </div>
+  </div>
+
+  <!-- Reusable Modal Overlay -->
+  <div id="modal-overlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+    <div id="modal-card" class="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-[#E4E4E7] bg-white p-5 shadow-2xl sm:p-6">
+      <div class="flex items-center justify-between border-b border-[#E4E4E7] pb-3.5">
+        <h3 id="modal-title" class="font-display text-base font-bold text-[#18181B]">Modal Title</h3>
+        <button id="modal-close-btn" type="button" class="flex h-9 w-9 items-center justify-center rounded-lg text-[#52525B] hover:bg-[#E4E4E7] hover:text-[#090A0D]" aria-label="Close modal">
+          <i data-lucide="x" class="h-4 w-4"></i>
+        </button>
+      </div>
+      <div id="modal-body" class="mt-4"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-[60] flex max-w-sm flex-col gap-2"></div>
+
+  <script>
+    // =========================================================================
+    // HYPE LAB MEDIA — AGENCY OS STATE & SEED DATA
+    // =========================================================================
+    const ROLE_CONFIG = {
+      super_admin: {
+        label: 'Super Admin',
+        name: 'Rohan Kulkarni',
+        title: 'Managing Partner',
+        initials: 'RK',
+        allowedTabs: ['dashboard', 'crm', 'clients', 'onboarding', 'projects', 'content', 'approvals', 'analytics', 'team', 'finance', 'settings']
+      },
+      account_manager: {
+        label: 'Account Manager',
+        name: 'Ananya Sen',
+        title: 'Senior Account Manager',
+        initials: 'AS',
+        allowedTabs: ['dashboard', 'crm', 'clients', 'onboarding', 'projects', 'content', 'approvals']
+      },
+      creator: {
+        label: 'Creator / Editor',
+        name: 'Kabir Verma',
+        title: 'Lead Video Editor',
+        initials: 'KV',
+        allowedTabs: ['projects', 'content', 'team']
+      },
+      client: {
+        label: 'Client Portal',
+        name: 'Aarav Mehta',
+        title: 'Founder · Mehta Fitness',
+        initials: 'AM',
+        allowedTabs: ['approvals', 'analytics']
+      }
+    };
+
+    const NAV_ITEMS = [
+      { id: 'dashboard', label: 'Dashboard', icon: 'layout-dashboard' },
+      { id: 'crm', label: 'CRM Pipeline', icon: 'kanban' },
+      { id: 'clients', label: 'Clients', icon: 'briefcase' },
+      { id: 'onboarding', label: 'Onboarding', icon: 'clipboard-check' },
+      { id: 'projects', label: 'Projects & Tasks', icon: 'check-square' },
+      { id: 'content', label: 'Content Studio', icon: 'clapperboard' },
+      { id: 'approvals', label: 'Approval Portal', icon: 'shield-check' },
+      { id: 'analytics', label: 'Analytics', icon: 'bar-chart-3' },
+      { id: 'team', label: 'Team & KPIs', icon: 'users' },
+      { id: 'finance', label: 'Finance', icon: 'indian-rupee' },
+      { id: 'settings', label: 'Automation & Logs', icon: 'settings' }
+    ];
+
+    const ONBOARDING_STEPS = [
+      'Client registration',
+      'Agreement & contract records',
+      'Initial payment verification',
+      'Client questionnaire',
+      'Brand information collection',
+      'Social media account access setup',
+      'Brand assets collection',
+      'Internal team assignment',
+      'Strategy meeting',
+      'Onboarding completion'
+    ];
+
+    const OFFBOARDING_STEPS = [
+      'Offboarding request',
+      'Manager approval',
+      'Final billing verification',
+      'Outstanding deliverables review',
+      'Final performance report',
+      'Asset handover',
+      'Access revocation',
+      'Client feedback',
+      'Contract closure',
+      'Account archival'
+    ];
+
+    const state = {
+      role: 'super_admin',
+      activeTab: 'dashboard',
+      dateRange: '30d',
+      searchQuery: '',
+      selectedClientId: 'cl-1',
+      clientDetailTab: 'overview',
+      crmView: 'kanban',
+      projectView: 'kanban',
+      contentPlatformFilter: 'All',
+      analyticsClientId: 'cl-1',
+      activeChart: null,
+
+      leads: [
+        { id: 'ld-1', name: 'Vikramaditya Rao', company: 'Rao FinTech', stage: 'Proposal Sent', value: 180000, source: 'LinkedIn Inbound', owner: 'Ananya Sen', expectedClose: '2026-12-14', notes: 'Wants 12 Reels + 8 LinkedIn posts/month.' },
+        { id: 'ld-2', name: 'Neha Kapoor', company: 'Glow Botanics', stage: 'Negotiation', value: 240000, source: 'Referral', owner: 'Rohan Kulkarni', expectedClose: '2026-12-09', notes: 'Reviewing 6-month retainer contract.' },
+        { id: 'ld-3', name: 'Siddharth Joshi', company: 'Joshi Realty', stage: 'Consultation Scheduled', value: 150000, source: 'Instagram DM', owner: 'Ananya Sen', expectedClose: '2026-12-20', notes: 'Discovery call booked for Dec 4.' },
+        { id: 'ld-4', name: 'Dr. Meera Nair', company: 'DermaCare Clinic', stage: 'New Lead', value: 120000, source: 'Website Form', owner: 'Ananya Sen', expectedClose: '2026-12-28', notes: 'Needs personal branding & YouTube Shorts.' },
+        { id: 'ld-5', name: 'Arjun Malhotra', company: 'Apex SaaS', stage: 'Won', value: 210000, source: 'Outbound', owner: 'Rohan Kulkarni', expectedClose: '2026-12-01', notes: 'Signed retainer; ready to convert to client.' },
+        { id: 'ld-6', name: 'Karan Bedi', company: 'Bedi Motors', stage: 'Contacted', value: 95000, source: 'Event Lead', owner: 'Ananya Sen', expectedClose: '2026-12-22', notes: 'Sent agency deck on WhatsApp.' }
+      ],
+
+      clients: [
+        {
+          id: 'cl-1',
+          name: 'Aarav Mehta',
+          brand: 'Mehta Fitness & Longevity',
+          industry: 'Health & Personal Brand',
+          status: 'Active',
+          manager: 'Ananya Sen',
+          package: 'Authority Retainer',
+          mrr: 165000,
+          renewalDate: '2027-02-15',
+          strategyApproved: true,
+          strategy: {
+            positioning: 'Evidence-based metabolic fitness for busy Indian founders and executives.',
+            audience: 'Founders & senior leaders aged 28-45 in Tier-1 metros.',
+            voice: 'Direct, science-backed, zero-hype, practical.',
+            pillars: ['30-Min Executive Workouts', 'Bloodwork & Nutrition Myths', 'Founder Routine Breakdowns'],
+            competitors: 'Fittr Official, BeerBiceps Health, Luke Coutinho'
+          },
+          onboardingProgress: [true, true, true, true, true, true, true, true, true, true],
+          offboardingProgress: Array(10).fill(false)
+        },
+        {
+          id: 'cl-2',
+          name: 'Priya Deshmukh',
+          brand: 'Veda Roast Coffee',
+          industry: 'D2C Specialty Beverage',
+          status: 'Onboarding',
+          manager: 'Ananya Sen',
+          package: 'Growth Social Suite',
+          mrr: 115000,
+          renewalDate: '2027-05-01',
+          strategyApproved: false,
+          strategy: {
+            positioning: 'Single-estate Chikmagalur pour-over culture made effortless at home.',
+            audience: 'Urban remote professionals and design-conscious coffee drinkers.',
+            voice: 'Warm, sensory, craft-focused.',
+            pillars: ['Brewing Rituals', 'Farm-to-Cup Stories', 'Cafe Aesthetic Reels'],
+            competitors: 'Blue Tokai, Subko, Third Wave'
+          },
+          onboardingProgress: [true, true, true, true, true, true, false, false, false, false],
+          offboardingProgress: Array(10).fill(false)
+        },
+        {
+          id: 'cl-3',
+          name: 'Devansh Shah',
+          brand: 'Shah Wealth Partners',
+          industry: 'Wealth Advisory',
+          status: 'Renewal Due',
+          manager: 'Rohan Kulkarni',
+          package: 'Executive LinkedIn + YT',
+          mrr: 195000,
+          renewalDate: '2026-12-18',
+          strategyApproved: true,
+          strategy: {
+            positioning: 'Transparent tax-efficient wealth architecture for ESOP holders & NRIs.',
+            audience: 'Tech leadership & HNIs across Bengaluru, Mumbai, and Dubai.',
+            voice: 'Calm, analytical, authoritative.',
+            pillars: ['ESOP Taxation Playbooks', 'Macro Market Briefs', 'Portfolio Case Studies'],
+            competitors: 'Zerodha Varsity, Dezerv, Capitalmind'
+          },
+          onboardingProgress: Array(10).fill(true),
+          offboardingProgress: Array(10).fill(false)
+        },
+        {
+          id: 'cl-4',
+          name: 'Riya Chatterjee',
+          brand: 'Kala Studio',
+          industry: 'Architecture & Interiors',
+          status: 'Active',
+          manager: 'Ananya Sen',
+          package: 'Visual Storytelling',
+          mrr: 130000,
+          renewalDate: '2027-03-10',
+          strategyApproved: true,
+          strategy: {
+            positioning: 'Biophilic luxury residential architecture rooted in Bengal craft.',
+            audience: 'Luxury homeowners and boutique hospitality developers.',
+            voice: 'Poetic, architectural, serene.',
+            pillars: ['Site Walkthroughs', 'Materiality Deep Dives', 'Before/After Reveals'],
+            competitors: 'Studio Lotus, Morphogenesis'
+          },
+          onboardingProgress: Array(10).fill(true),
+          offboardingProgress: Array(10).fill(false)
+        }
+      ],
+
+      tasks: [
+        { id: 'tk-1', title: 'Cut 3 hooks for Aarav Longevity Reel', client: 'Mehta Fitness & Longevity', assignee: 'Kabir Verma', priority: 'High', status: 'In Progress', due: '2026-12-03' },
+        { id: 'tk-2', title: 'Collect raw product packshots from Veda Roast', client: 'Veda Roast Coffee', assignee: 'Ananya Sen', priority: 'High', status: 'To Do', due: '2026-12-04' },
+        { id: 'tk-3', title: 'Draft Q1 Renewal Proposal for Shah Wealth', client: 'Shah Wealth Partners', assignee: 'Rohan Kulkarni', priority: 'Urgent', status: 'Under Review', due: '2026-12-05' },
+        { id: 'tk-4', title: 'Color grade Kala Studio Villa Walkthrough', client: 'Kala Studio', assignee: 'Kabir Verma', priority: 'Medium', status: 'Completed', due: '2026-12-01' },
+        { id: 'tk-5', title: 'Audit Meta OAuth token permissions', client: 'Veda Roast Coffee', assignee: 'Ishaan Roy', priority: 'Medium', status: 'Blocked', due: '2026-12-06' }
+      ],
+
+      contentItems: [
+        {
+          id: 'ct-1',
+          title: 'Why 80% of Founders Crash at 3 PM (Insulin Curve)',
+          clientId: 'cl-1',
+          clientName: 'Mehta Fitness & Longevity',
+          platform: 'Instagram Reels',
+          stage: 'Client Approval',
+          creator: 'Ishaan Roy',
+          editor: 'Kabir Verma',
+          due: '2026-12-04',
+          version: 'v2.1',
+          script: 'Hook (0-3s): "Your afternoon brain fog is not lack of sleep—it is your 1 PM lunch spike." Show CGM graph overlay, transition to 3 simple protein-first swaps.',
+          caption: 'Stop blaming willpower for the 3 PM slump. Fix the glucose curve and watch your deep-work hours double.',
+          hashtags: '#FounderHealth #MetabolicFitness #LongevityIndia',
+          comments: [
+            { author: 'Kabir Verma', time: '2026-12-02 14:20', text: 'Updated pacing on the CGM graph callout per internal QC.' }
+          ]
+        },
+        {
+          id: 'ct-2',
+          title: 'ESOP Tax Trap: Exercising Pre-IPO vs At Liquidity',
+          clientId: 'cl-3',
+          clientName: 'Shah Wealth Partners',
+          platform: 'LinkedIn Posts',
+          stage: 'Client Approval',
+          creator: 'Ishaan Roy',
+          editor: 'Sana Mirza',
+          due: '2026-12-05',
+          version: 'v1.0',
+          script: 'Carousel 6 slides: Slide 1 bold stat on perquisite tax; Slides 2-4 side-by-side scenario; Slide 5 checklist; Slide 6 advisory CTA.',
+          caption: 'Most startup executives pay tax twice on ESOPs simply because they miss one timing window. Save this 6-slide breakdown.',
+          hashtags: '#ESOP #WealthManagement #StartupIndia',
+          comments: []
+        },
+        {
+          id: 'ct-3',
+          title: 'Inside a 4,200 sq ft Courtyard Home in Alipore',
+          clientId: 'cl-4',
+          clientName: 'Kala Studio',
+          platform: 'YouTube Shorts',
+          stage: 'Editing',
+          creator: 'Ananya Sen',
+          editor: 'Kabir Verma',
+          due: '2026-12-06',
+          version: 'v1.2',
+          script: 'Slow gimbal reveal through louvered teak doors into double-height courtyard with natural skylight.',
+          caption: 'Designing for Kolkata summers without sealing the house away from daylight.',
+          hashtags: '#ArchitectureIndia #BiophilicDesign #KalaStudio',
+          comments: []
+        },
+        {
+          id: 'ct-4',
+          title: '60-Second Pour Over Recipe for Busy Mornings',
+          clientId: 'cl-2',
+          clientName: 'Veda Roast Coffee',
+          platform: 'Instagram Reels',
+          stage: 'Script Writing',
+          creator: 'Ishaan Roy',
+          editor: 'Kabir Verma',
+          due: '2026-12-08',
+          version: 'v0.4',
+          script: 'ASMR grinder sound + 1:15 ratio callout + bloom timer overlay.',
+          caption: 'Specialty coffee in less time than it takes your kettle to cool.',
+          hashtags: '#ChikmagalurCoffee #VedaRoast #PourOver',
+          comments: []
+        }
+      ],
+
+      team: [
+        { id: 'tm-1', name: 'Rohan Kulkarni', role: 'Managing Partner', dept: 'Strategy', clients: 4, workload: 72, onTime: 96, revisionRate: 8, quality: 4.9 },
+        { id: 'tm-2', name: 'Ananya Sen', role: 'Senior Account Manager', dept: 'Account Management', clients: 3, workload: 84, onTime: 94, revisionRate: 11, quality: 4.8 },
+        { id: 'tm-3', name: 'Kabir Verma', role: 'Lead Video Editor', dept: 'Video Editing', clients: 4, workload: 88, onTime: 91, revisionRate: 14, quality: 4.7 },
+        { id: 'tm-4', name: 'Ishaan Roy', role: 'Content Strategist', dept: 'Content Writing', clients: 4, workload: 65, onTime: 97, revisionRate: 6, quality: 4.9 },
+        { id: 'tm-5', name: 'Sana Mirza', role: 'Brand Designer', dept: 'Design', clients: 3, workload: 58, onTime: 95, revisionRate: 9, quality: 4.8 }
+      ],
+
+      invoices: [
+        { id: 'INV-2026-104', client: 'Mehta Fitness & Longevity', amount: 165000, status: 'Paid', dueDate: '2026-12-01', method: 'NEFT · Ref #88412' },
+        { id: 'INV-2026-105', client: 'Shah Wealth Partners', amount: 195000, status: 'Pending', dueDate: '2026-12-07', method: 'Razorpay Link' },
+        { id: 'INV-2026-106', client: 'Veda Roast Coffee', amount: 115000, status: 'Paid', dueDate: '2026-11-28', method: 'UPI Mandate' },
+        { id: 'INV-2026-107', client: 'Kala Studio', amount: 130000, status: 'Overdue', dueDate: '2026-11-30', method: 'Bank Transfer' }
+      ],
+
+      analyticsData: {
+        'cl-1': {
+          source: 'Verified Meta Graph API + YouTube Studio Export',
+          views: '1.42M',
+          reach: '980K',
+          engagement: '5.8%',
+          followersGained: '+14,200',
+          labels: ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+          igViews: [140, 195, 220, 260, 290, 315],
+          ytViews: [45, 62, 78, 95, 112, 138]
+        },
+        'cl-2': {
+          source: 'Verified Manual CSV Import (Nov Cycle)',
+          views: '284K',
+          reach: '210K',
+          engagement: '4.4%',
+          followersGained: '+3,150',
+          labels: ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+          igViews: [22, 34, 41, 55, 64, 68],
+          ytViews: [8, 12, 14, 19, 24, 29]
+        },
+        'cl-3': {
+          source: 'Verified LinkedIn Pages API + YouTube Analytics',
+          views: '612K',
+          reach: '490K',
+          engagement: '6.3%',
+          followersGained: '+6,840',
+          labels: ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+          igViews: [65, 82, 94, 108, 126, 137],
+          ytViews: [30, 42, 51, 64, 72, 85]
+        },
+        'cl-4': {
+          source: 'Verified Meta Graph API',
+          views: '890K',
+          reach: '670K',
+          engagement: '5.1%',
+          followersGained: '+9,400',
+          labels: ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+          igViews: [95, 118, 140, 165, 180, 192],
+          ytViews: [25, 31, 44, 52, 61, 70]
+        }
+      },
+
+      automations: [
+        { id: 'auto-a', name: 'Automation A: New Client Onboarding', desc: 'Generates 10-step checklist, assigns Account Manager, and prepares welcome email.', enabled: true },
+        { id: 'auto-b', name: 'Automation B: Missing Documents Alert', desc: 'Checks incomplete onboarding records every 48h and notifies manager.', enabled: true },
+        { id: 'auto-c', name: 'Automation C: Content Approval Nudge', desc: 'Notifies client when item enters Client Approval and tracks 24h SLA.', enabled: true },
+        { id: 'auto-d', name: 'Automation D: Contract Renewal Reminder', desc: 'Triggers manager follow-up task 21 days before contract renewal date.', enabled: true },
+        { id: 'auto-e', name: 'Automation E: Monthly Reporting Pipeline', desc: 'Compiles verified analytics and requests manager review before publishing.', enabled: false }
+      ],
+
+      notifications: [
+        { id: 'nf-1', text: '2 content items are awaiting client approval.', time: '12m ago', unread: true },
+        { id: 'nf-2', text: 'Shah Wealth Partners renewal due in 16 days.', time: '1h ago', unread: true },
+        { id: 'nf-3', text: 'Arjun Malhotra (Apex SaaS) marked Won in CRM.', time: '3h ago', unread: false }
+      ],
+
+      auditLogs: [
+        { time: '2026-12-02 22:30', actor: 'Ananya Sen', action: 'Submitted "Why 80% of Founders Crash at 3 PM" for Client Approval' },
+        { time: '2026-12-02 19:15', actor: 'Rohan Kulkarni', action: 'Moved Apex SaaS deal (₹2,10,000) to Won' },
+        { time: '2026-12-02 16:40', actor: 'Kabir Verma', action: 'Completed task "Color grade Kala Studio Villa Walkthrough"' }
+      ]
+    };
+
+    // =========================================================================
+    // HELPERS
+    // =========================================================================
+    function formatINR(num) {
+      return '₹' + Number(num || 0).toLocaleString('en-IN');
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function addAuditLog(action) {
+      const now = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      const stamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+      state.auditLogs.unshift({
+        time: stamp,
+        actor: ROLE_CONFIG[state.role].name,
+        action
+      });
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const colorMap = {
+        success: 'border-[#22C55E]/40 bg-white text-[#18181B]',
+        warning: 'border-[#F59E0B]/40 bg-white text-[#18181B]',
+        error: 'border-[#EF4444]/40 bg-white text-[#18181B]'
+      };
+      const dotMap = {
+        success: 'bg-[#22C55E]',
+        warning: 'bg-[#F59E0B]',
+        error: 'bg-[#EF4444]'
+      };
+      const el = document.createElement('div');
+      el.className = `flex items-center gap-2.5 rounded-xl border px-4 py-3 text-xs font-medium shadow-xl transition-all ${colorMap[type] || colorMap.success}`;
+      el.innerHTML = `<span class="h-2 w-2 shrink-0 rounded-full ${dotMap[type] || dotMap.success}"></span><span>${escapeHtml(message)}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 200);
+      }, 3200);
+    }
+
+    function statusBadge(status) {
+      const map = {
+        'Active': 'bg-[#22C55E]/15 text-[#15803D] border-[#22C55E]/30',
+        'Paid': 'bg-[#22C55E]/15 text-[#15803D] border-[#22C55E]/30',
+        'Approved': 'bg-[#22C55E]/15 text-[#15803D] border-[#22C55E]/30',
+        'Completed': 'bg-[#22C55E]/15 text-[#15803D] border-[#22C55E]/30',
+        'Won': 'bg-[#22C55E]/15 text-[#15803D] border-[#22C55E]/30',
+        'Onboarding': 'bg-[#713BCA]/10 text-[#6D28D9] border-[#713BCA]/40',
+        'Client Approval': 'bg-[#FF5A1F]/15 text-[#C2410C] border-[#FF5A1F]/35',
+        'In Progress': 'bg-[#713BCA]/10 text-[#6D28D9] border-[#713BCA]/40',
+        'Editing': 'bg-[#713BCA]/10 text-[#6D28D9] border-[#713BCA]/40',
+        'Pending': 'bg-[#F59E0B]/15 text-[#B45309] border-[#F59E0B]/30',
+        'Renewal Due': 'bg-[#F59E0B]/15 text-[#B45309] border-[#F59E0B]/30',
+        'Under Review': 'bg-[#F59E0B]/15 text-[#B45309] border-[#F59E0B]/30',
+        'Revision Requested': 'bg-[#EF4444]/15 text-[#B91C1C] border-[#EF4444]/30',
+        'Overdue': 'bg-[#EF4444]/15 text-[#B91C1C] border-[#EF4444]/30',
+        'Blocked': 'bg-[#EF4444]/15 text-[#B91C1C] border-[#EF4444]/30',
+        'Offboarded': 'bg-[#292A31] text-[#52525B] border-[#D4D4D8]'
+      };
+      const cls = map[status] || 'bg-[#292A31] text-[#E4E4E7] border-[#D4D4D8]';
+      return `<span class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${cls}">${escapeHtml(status)}</span>`;
+    }
+
+    // =========================================================================
+    // MODAL SYSTEM
+    // =========================================================================
+    function openModal(title, html) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = html;
+      const overlay = document.getElementById('modal-overlay');
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeModal() {
+      const overlay = document.getElementById('modal-overlay');
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+    }
+
+    // =========================================================================
+    // NAVIGATION & HEADER RENDER
+    // =========================================================================
+    function renderSidebar() {
+      const cfg = ROLE_CONFIG[state.role];
+      if (!cfg.allowedTabs.includes(state.activeTab)) {
+        state.activeTab = cfg.allowedTabs[0];
+      }
+
+      document.getElementById('sidebar-role-badge').textContent = cfg.label;
+      document.getElementById('user-avatar').textContent = cfg.initials;
+      document.getElementById('user-name-label').textContent = cfg.name;
+      document.getElementById('user-title-label').textContent = cfg.title;
+
+      const nav = document.getElementById('sidebar-nav');
+      nav.innerHTML = NAV_ITEMS.filter(item => cfg.allowedTabs.includes(item.id)).map(item => {
+        const active = state.activeTab === item.id;
+        return `
+          <button type="button" data-nav="${item.id}" class="flex w-full min-h-[42px] items-center gap-3 rounded-lg px-3 py-2 text-left text-xs font-medium transition-colors ${active ? 'bg-[#FF5A1F]/10 text-[#D9430D] border border-[#FF5A1F]/30' : 'text-[#52525B] hover:bg-white hover:text-[#18181B] border border-transparent'}">
+            <i data-lucide="${item.icon}" class="h-4 w-4 shrink-0"></i>
+            <span class="truncate">${escapeHtml(item.label)}</span>
+          </button>
+        `;
+      }).join('');
+
+      nav.querySelectorAll('[data-nav]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeTab = btn.getAttribute('data-nav');
+          closeMobileSidebar();
+          render();
+        });
+      });
+
+      renderNotifications();
+    }
+
+    function renderNotifications() {
+      const unreadCount = state.notifications.filter(n => n.unread).length;
+      const dot = document.getElementById('notif-dot');
+      dot.classList.toggle('hidden', unreadCount === 0);
+
+      const list = document.getElementById('notif-list');
+      list.innerHTML = state.notifications.map(n => `
+        <div class="rounded-lg border border-[#E4E4E7] bg-[#F4F4F5] p-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <p class="text-xs ${n.unread ? 'font-semibold text-[#18181B]' : 'text-[#52525B]'}">${escapeHtml(n.text)}</p>
+            ${n.unread ? '<span class="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-[#FF5A1F]"></span>' : ''}
+          </div>
+          <div class="mt-1 text-[11px] text-[#52525B]">${escapeHtml(n.time)}</div>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // VIEW RENDERERS
+    // =========================================================================
+    function destroyChart() {
+      if (state.activeChart) {
+        state.activeChart.destroy();
+        state.activeChart = null;
+      }
+    }
+
+    function renderDashboard() {
+      const activeClients = state.clients.filter(c => c.status === 'Active' || c.status === 'Renewal Due').length;
+      const totalMRR = state.clients.filter(c => c.status !== 'Offboarded').reduce((s, c) => s + c.mrr, 0);
+      const pendingPayments = state.invoices.filter(i => i.status !== 'Paid').reduce((s, i) => s + i.amount, 0);
+      const awaitingApproval = state.contentItems.filter(c => c.stage === 'Client Approval').length;
+      const overdueTasks = state.tasks.filter(t => t.status !== 'Completed' && t.due <= '2026-12-03').length;
+      const openLeads = state.leads.filter(l => l.stage !== 'Lost').length;
+
+      const rangeMultiplier = { '7d': 0.25, '30d': 1, '90d': 2.9 }[state.dateRange] || 1;
+      const scaledMRR = Math.round(totalMRR * (state.dateRange === '7d' ? 0.28 : state.dateRange === '90d' ? 3 : 1));
+
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h1 class="font-display text-xl font-bold text-[#18181B] sm:text-2xl">Executive Dashboard</h1>
+              <p class="mt-0.5 text-xs text-[#52525B]">Real-time overview across client retainers, production velocity, and pipeline.</p>
+            </div>
+            <div class="inline-flex rounded-lg border border-[#E4E4E7] bg-[#F9FAFB] p-1">
+              ${['7d', '30d', '90d'].map(r => `
+                <button type="button" data-range="${r}" class="min-h-[34px] rounded-md px-3 text-xs font-medium transition-colors ${state.dateRange === r ? 'bg-[#FF5A1F] text-white' : 'text-[#52525B] hover:text-[#18181B]'}">
+                  ${r === '7d' ? 'Last 7 days' : r === '30d' ? 'Last 30 days' : 'Last 90 days'}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- KPI Grid -->
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <div class="rounded-xl border border-[#E4E4E7] bg-white p-4">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-medium text-[#52525B]">Active Clients</span>
+                <i data-lucide="briefcase" class="h-4 w-4 text-[#FF5A1F]"></i>
+              </div>
+              <div class="mt-2 font-display text-2xl font-bold tabular-nums text-[#18181B]">${activeClients} <span class="text-xs font-medium text-[#52525B]">/ ${state.clients.length} total</span></div>
+              <div class="mt-1.5 text-xs text-[#15803D]">94.5% retention rate</div>
+            </div>
+
+            <div class="rounded-xl border border-[#E4E4E7] bg-white p-4">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-medium text-[#52525B]">Revenue (${state.dateRange.toUpperCase()})</span>
+                <i data-lucide="indian-rupee" class="h-4 w-4 text-[#22C55E]"></i>
+              </div>
+              <div class="mt-2 font-display text-2xl font-bold tabular-nums text-[#18181B]">${formatINR(scaledMRR)}</div>
+              <div class="mt-1.5 text-xs text-[#52525B]">Pending invoices: <span class="font-semibold text-[#B45309]">${formatINR(pendingPayments)}</span></div>
+            </div>
+
+            <div class="rounded-xl border border-[#E4E4E7] bg-white p-4">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-medium text-[#52525B]">Awaiting Approval</span>
+                <i data-lucide="shield-check" class="h-4 w-4 text-[#713BCA]"></i>
+              </div>
+              <div class="mt-2 font-display text-2xl font-bold tabular-nums text-[#18181B]">${awaitingApproval}</div>
+              <div class="mt-1.5 text-xs text-[#52525B]">${Math.max(1, Math.round(12 * rangeMultiplier))} deliverables this period</div>
+            </div>
+
+            <div class="rounded-xl border border-[#E4E4E7] bg-white p-4">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-medium text-[#52525B]">Pipeline & Tasks</span>
+                <i data-lucide="activity" class="h-4 w-4 text-[#F59E0B]"></i>
+              </div>
+              <div class="mt-2 font-display text-2xl font-bold tabular-nums text-[#18181B]">${openLeads} leads</div>
+              <div class="mt-1.5 text-xs ${overdueTasks > 0 ? 'text-[#B91C1C]' : 'text-[#15803D]'}">${overdueTasks} overdue task${overdueTasks === 1 ? '' : 's'}</div>
+            </div>
+          </div>
+
+          <!-- Chart + Attention Queue -->
+          <div class="grid grid-cols-1 gap-5 lg:grid-cols-3">
+            <div class="rounded-xl border border-[#E4E4E7] bg-white p-5 lg:col-span-2">
+              <div class="mb-4 flex items-center justify-between">
+                <div>
+                  <h2 class="font-display text-sm font-bold text-[#18181B]">Monthly Revenue & Content Velocity</h2>
+                  <p class="text-xs text-[#52525B]">Retainer billing (₹ Lakhs) vs published assets</p>
+                </div>
+              </div>
+              <div class="relative h-72 w-full">
+                <canvas id="exec-chart"></canvas>
+              </div>
+            </div>
+
+            <div class="rounded-xl border border-[#E4E4E7] bg-white p-5">
+              <h2 class="font-display text-sm font-bold text-[#18181B]">Needs Attention</h2>
+              <p class="text-xs text-[#52525B]">Direct actions across modules</p>
+              <div class="mt-4 space-y-3">
+                <button type="button" data-jump="approvals" class="flex w-full items-center justify-between rounded-lg border border-[#E4E4E7] bg-[#F4F4F5] p-3 text-left transition-colors hover:border-[#FF5A1F]">
+                  <div>
+                    <div class="text-xs font-semibold text-[#18181B]">${awaitingApproval} Content Items in Client Approval</div>
+                    <div class="mt-0.5 text-[11px] text-[#52525B]">Review scripts & captions in portal</div>
+                  </div>
+                  <i data-lucide="arrow-right" class="h-4 w-4 text-[#FF5A1F]"></i>
+                </button>
+                <button type="button" data-jump="onboarding" class="flex w-full items-center justify-between rounded-lg border border-[#E4E4E7] bg-[#F4F4F5] p-3 text-left transition-colors hover:border-[#713BCA]">
+                  <div>
+                    <div class="text-xs font-semibold text-[#18181B]">Veda Roast Coffee Onboarding</div>
+                    <div class="mt-0.5 text-[11px] text-[#52525B]">4 steps remaining (assets & strategy)</div>
+                  </div>
+                  <i data-lucide="arrow-right" class="h-4 w-4 text-[#713BCA]"></i>
+                </button>
+                <button type="button" data-jump="finance" class="flex w-full items-center justify-between rounded-lg border border-[#E4E4E7] bg-[#F4F4F5] p-3 text-left transition-colors hover:border-[#F59E0B]">
+                  <div>
+                    <div class="text-xs font-semibold text-[#18181B]">${formatINR(pendingPayments)} Outstanding Invoices</div>
+                    <div class="mt-0.5 text-[11px] text-[#52525B]">Record payment or send reminder</div>
+                  </div>
+                  <i data-lucide="arrow-right" class="h-4 w-4 text-[#F59E0B]"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function initDashboardChart() {
+      const canvas = document.getElementById('exec-chart');
+      if (!canvas || !window.Chart) return;
+      const ctx = canvas.getContext('2d');
+      const factor = state.dateRange === '7d' ? 0.3 : state.dateRange === '90d' ? 1.25 : 1;
+      state.activeChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+          datasets: [
+            {
+              label: 'MRR (₹ Lakhs)',
+              data: [4.2, 4.6, 5.1, 5.4, 5.8, 6.05].map(v => +(v * factor).toFixed(2)),
+              backgroundColor: '#FF5A1F',
+              borderRadius: 6,
+              barPercentage: 0.55,
+              yAxisID: 'y'
+            },
+            {
+              label: 'Assets Published',
+              data: [28, 34, 39, 44, 48, 52].map(v => Math.round(v * factor)),
+              backgroundColor: '#713BCA',
+              borderRadius: 6,
+              barPercentage: 0.55,
+              yAxisID: 'y1'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: '#52525B', font: { family: 'Inter', size: 12 } } }
+          },
+          scales: {
+            x: { ticks: { color: '#52525B' }, grid: { color: '#E4E4E7' } },
+            y: { type: 'linear', position: 'left', beginAtZero: true, ticks: { color: '#C2410C' }, grid: { color: '#E4E4E7' } },
+            y1: { type: 'linear', position: 'right', beginAtZero: true, ticks: { color: '#6D28D9' }, grid: { drawOnChartArea: false } }
+          }
+        }
+      });
+    }
+
+    function renderCRM() {
+      const stages = ['New Lead', 'Contacted', 'Consultation Scheduled', 'Proposal Sent', 'Negotiation', 'Won', 'Lost'];
+      const q = state.searchQuery.toLowerCase();
+      const filtered = state.leads.filter(l => !q || l.name.toLowerCase().includes(q) || l.company.toLowerCase().includes(q));
+      const pipelineVal = filtered.filter(l => l.stage !== 'Lost').reduce((s, l) => s + l.value, 0);
+
+      return `
+        <div class="space-y-5">
+          <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h1 class="font-display text-xl font-bold text-[#18181B] sm:text-2xl">CRM & Sales Pipeline</h1>
+              <p class="mt-0.5 text-xs text-[#52525B]">Active pipeline value: <span class="font-semibold text-[#18181B]">${formatINR(pipelineVal)}</span> across ${filtered.length} leads</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="inline-flex rounded-lg border border-[#E4E4E7] bg-[#F9FAFB] p-1">
+                <button type="button" data-crm-view="kanban" class="min-h-[34px] rounded-md px-3 text-xs font-medium ${state.crmView === 'kanban' ? 'bg-white text-[#18181B] shadow-sm' : 'text-[#52525B]'}">Kanban</button>
+                <button type="button" data-crm-view="list" class="min-h-[34px] rounded-md px-3 text-xs font-medium ${state.crmView === 'list' ? 'bg-white text-[#18181B] shadow-sm' : 'text-[#52525B]'}">List</button>
+              </div>
+              <button type="button" id="add-lead-btn" class="min-h-[40px] rounded-lg bg-[#FF5A1F] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#E04810]">+ Add Lead</button>
+            </div>
+          </div>
+
+          ${state.crmView === 'kanban' ? `
+            <div class="flex gap-4 overflow-x-auto pb-3">
+              ${stages.map(stage => {
+                const items = filtered.filter(l => l.stage === stage);
+                return `
+                  <div class="w-72 shrink-0 rounded-xl border border-[#E4E4E7] bg-[#F9FAFB] p-3">
+                    <div class="mb-3 flex items-center justify-between">
+                      <span class="text-xs font-semibold text-[#18181B]">${stage}</span>
+                      <span class="rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold tabular-nums text-[#52525B]">${items.length}</span>
+                    </div>
+                    <div class="space-y-2.5">
+                      ${items.length === 0 ? `<div class="rounded-lg border border-dashed border-[#E4E4E7] p-4 text-center text-xs text-[#52525B]">No leads</div>` : items.map(l => `
+                        <div class="rounded-xl border border-[#E4E4E7] bg-white p-3.5">
+                          <div class="flex items-start justify-between gap-2">
+                            <div>
+                              <div class="text-xs font-semibold text-[#18181B]">${escapeHtml(l.company)}</div>
+                              <div class="text-[11px] text-[#52525B]">${escapeHtml(l.name)} · ${escapeHtml(l.source)}</div>
+                            </div>
+                            <span class="text-xs font-bold tabular-nums text-[#FF5A1F]">${formatINR(l.value)}</span>
+                          </div>
+                          <p class="mt-2 text-[11px] text-[#52525B]">${escapeHtml(l.notes)}</p>
+                          <div class="mt-3 flex items-center justify-between gap-2 border-t border-[#E4E4E7] pt-2.5">
+                            <select data-lead-stage="${l.id}" aria-label="Change stage for ${escapeHtml(l.company)}" class="min-h-[32px] rounded-md border border-[#D4D4D8] bg-[#F4F4F5] px-2 text-[11px] text-[#18181B]">
+                              ${stages.map(s => `<option value="${s}" ${s === l.stage ? 'selected' : ''}>${s}</option>`).join('')}
+                            </select>
+                            ${l.stage === 'Won' ? `<button type="button" data-convert-lead="${l.id}" class="min-h-[32px] rounded-md bg-[#22C55E]/20 px-2.5 text-[11px] font-semibold text-[#15803D] hover:bg-[#22C55E]/30">Convert</button>` : ''}
+                          </div>
+                        </div>
+                      `).join('')}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          ` : `
+            <div class="overflow-x-auto rounded-xl border border-[#E4E4E7] bg-white">
+              <table class="w-full text-left text-xs">
+                <thead class="border-b border-[#E4E4E7] bg-[#F9FAFB] text-[#52525B]">
+                  <tr>
+                    <th class="px-4 py-3 font-semibold">Company</th>
+                    <th class="px-4 py-3 font-semibold">Contact</th>
+                    <th class="px-4 py-3 font-semibold">Stage</th>
+                    <th class="px-4 py-3 font-semibold">Value</th>
+                    <th class="px-4 py-3 font-semibold">Owner</th>
+                    <th class="px-4 py-3 font-semibold">Action</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[#E4E4E7]">
+                  ${filtered.map(l => `
+                    <tr class="hover:bg-[#F4F4F5]/70">
+                      <td class="px-4 py-3 font-semibold text-[#18181B]">${escapeHtml(l.company)}</td>
+                      <td class="px-4 py-3 text-[#52525B]">${escapeHtml(l.name)}</td>
+                      <td class="px-4 py-3">${statusBadge(l.stage)}</td>
+                      <td class="px-4 py-3 tabular-nums font-semibold text-[#18181B]">${formatINR(l.value)}</td>
+                      <td class="px-4 py-3 text-[#52525B]">${escapeHtml(l.owner)}</td>
+                      <td class="px-4 py-3">
+                        ${l.stage === 'Won'
+                          ? `<button type="button" data-convert-lead="${l.id}" class="rounded-md bg-[#22C55E]/20 px-2.5 py-1 text-[11px] font-semibold text-[#15803D]">Convert to Client</button>`
+                          : `<span class="text-[#52525B]">Close: ${l.expectedClose}</span>`}
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function renderClients() {
+      const q = state.searchQuery.toLowerCase();
+      const filtered = state.clients.filter(c => !q || c.brand.toLowerCase().includes(q) || c.name.toLowerCase().includes(q));
+      const selected = state.clients.find(c => c.id === state.selectedClientId) || state.clients[0];
+
+      return `
+        <div class="space-y-5">
+          <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h1 class="font-display text-xl font-bold text-[#18181B] sm:text-2xl">Client Directory & Workspace</h1>
+              <p class="mt-0.5 text-xs text-[#52525B]">Single source of truth for brand strategy, retainers, and offboarding.</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 gap-5 lg:grid-cols-3">
+            <!-- Client List -->
+            <div class="space-y-2.5">
+              ${filtered.map(c => `
+                <button type="button" data-select-client="${c.id}" class="w-full rounded-xl border p-4 text-left transition-colors ${selected && selected.id === c.id ? 'border-[#FF5A1F] bg-white' : 'border-[#E4E4E7] bg-[#F9FAFB] hover:bg-white'}">
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <div class="text-sm font-bold text-[#18181B]">${escapeHtml(c.brand)}</div>
+                      <div class="text-xs text-[#52525B]">${escapeHtml(c.name)} · ${escapeHtml(c.industry)}</div>
+                    </div>
+                    ${statusBadge(c.status)}
+                  </div>
+                  <div class="mt-3 flex items-center justify-between text-xs text-[#52525B]">
+                    <span>Manager: ${escapeHtml(c.manager)}</span>
+                    <span class="font-semibold tabular-nums text-[#18181B]">${formatINR(c.mrr)}/mo</span>
+                  </div>
+                </button>
+              `).join('')}
+            </div>
+
+            <!-- Selected Client Workspace -->
+            ${selected ? `
+              <div class="rounded-xl border border-[#E4E4E7] bg-white p-5 lg:col-span-2">
+                <div class="flex flex-wrap items-start justify-between gap-3 border-b border-[#E4E4E7] pb-4">
+                  <div>
+                    <div class="flex items-center gap-2.5">
+                      <h2 class="font-display text-lg font-bold text-[#18181B]">${escapeHtml(selected.brand)}</h2>
+                      ${statusBadge(selected.status)}
+                    </div>
+                    <p class="mt-0.5 text-xs text-[#52525B]">${escapeHtml(selected.package)} · Renewal ${selected.renewalDate} · AM: ${escapeHtml(selected.manager)}</p>
+                  </div>
+                </div>
+
+                <div class="mt-4 flex flex-wrap gap-2 border-b border-[#E4E4E7] pb-3">
+                  ${[
+                    { id: 'overview', label: 'Overview' },
+                    { id: 'strategy', label: 'Brand Strategy' },
+                    { id: 'offboarding', label: 'Offboarding Workflow' }
+                  ].map(t => `
+                    <button type="button" data-client-tab="${t.id}" class="min-h-[36px] rounded-lg px-3 text-xs font-medium ${state.clientDetailTab === t.id ? 'bg-[#FF5A1F] text-white' : 'bg-[#F9FAFB] text-[#52525B] hover:text-[#18181B]'}">${t.label}</button>
+                  `).join('')}
+                </div>
+
+                <div class="mt-4">
+                  ${state.clientDetailTab === 'overview' ? `
+                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                      <div class="rounded-lg border border-[#E4E4E7] bg-[#F4F4F5] p-3.5">
+                        <div class="text-[11px] font-medium text-[#52525B]">Monthly Retainer</div>
+                        <div class="mt-1 font-display text-lg font-bold tabular-nums text-[#18181B]">${formatINR(selected.mrr)}</div>
+                      </div>
+                      <div class="rounded-lg border border-[#E4E4E7] bg-[#F4F4F5] p-3.5">
+                        <div class="text-[11px] font-medium text-[#52525B]">Onboarding Completion</div>
+                        <div class="mt-1 font-display text-lg font-bold tabular-nums text-[#18181B]">${selected.onboardingProgress.filter(Boolean).length} / 10 steps</div>
+                      </div>
+                      <div class="rounded-lg border border-[#E4E4E7] bg-[#F4F4F5] p-3.5 sm:col-span-2">
+                        <div class="text-[11px] font-medium text-[#52525B]">Active Content & Tasks</div>
+                        <div class="mt-1 text-xs text-[#18181B]">
+                          ${state.contentItems.filter(ct => ct.clientId === selected.id).length} content items in pipeline ·
+                          ${state.tasks.filter(tk => tk.client === selected.brand).length} assigned tasks
+                        </div>
+                      </div>
+                    </div>
+                  ` : state.clientDetailTab === 'strategy' ? `
+                    <div class="space-y-4">
+                      <div class="flex items-center justify-between rounded-lg border border-[#E4E4E7] bg-[#F4F4F5] p-3">
+                        <div>
+                          <div class="text-xs font-semibold text-[#18181B]">Documented Brand Strategy</div>
+                          <div class="text-[11px] text-[#52525B]">Status: ${selected.strategyApproved ? 'Approved by Client' : 'Pending Strategy Approval'}</div>
+                        </div>
+                        <button type="button" data-toggle-strategy="${selected.id}" class="min-h-[36px] rounded-lg px-3 text-xs font-semibold ${selected.strategyApproved ? 'bg-[#22C55E]/20 text-[#15803D]' : 'bg-[#FF5A1F] text-white'}">
+                          ${selected.strategyApproved ? 'Approved ✓' : 'Approve Strategy'}
+                        </button>
+                      </div>
+                      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        <div class="rounded-lg border border-[#E4E4E7] bg-[#F4F4F5] p-3.5">
+                          <div class="text-[11px] font-semibold text-[#FF5A1F]">Brand Positioning</div>
+                          <p class="mt-1 text-xs text-[#18181B]">${escapeHtml(selected.strategy.positioning)}</p>
+                        </div>
+                        <div class="rounded-lg border border-[#E4E4E7] bg-[#F4F4F5] p-3.5">
+                          <div class="text-[11px] font-semibold text-[#FF5A1F]">Target Audience</div>
+                          <p class="mt-1 text-xs text-[#18181B]">${escapeHtml(selected.strategy.audience)}</p>
+                        </div>
+                        <div class="rounded-lg border border-[#E4E4E7] bg-[#F4F4F5] p-3.5">
+                          <div class="text-[11px] font-semibold text-[#713BCA]">Brand Voice</div>
+                          <p class="mt-1 text-xs text-[#18181B]">${escapeHtml(selected.strategy.voice)}</p>
+                        </div>
+                        <div class="rounded-lg border border-[#E4E4E7] bg-[#F4F4F5] p-3.5">
+                          <div class="text-[11px] font-semibold text-[#713BCA]">Content Pillars</div>
+                          <p class="mt-1 text-xs text-[#18181B]">${selected.strategy.pillars.map(escapeHtml).join(' · ')}</p>
+                        </div>
+                      </div>
+                    </div>
+                  ` : `
+                    <div class="space-y-2.5">
+                      <div class="mb-2 flex items-center justify-between">
+                        <span class="text-xs font-semibold text-[#18181B]">10-Step Auditable Exit Workflow</span>
+                        <span class="text-xs tabular-nums text-[#52525B]">${selected.offboardingProgress.filter(Boolean).length}/10 completed</span>
+                      </div>
+                      ${OFFBOARDING_STEPS.map((step, idx) => `
+                        <label class="flex min-h-[42px] cursor-pointer items-center justify-between rounded-lg border border-[#E4E4E7] bg-[#F4F4F5] px-3.5 py-2 hover:border-[#D4D4D8]">
+                          <span class="flex items-center gap-3 text-xs ${selected.offboardingProgress[idx] ? 'line-through text-[#52525B]' : 'text-[#18181B]'}">
+                            <input type="checkbox" data-offboard-step="${selected.id}:${idx}" ${selected.offboardingProgress[idx] ? 'checked' : ''} class="h-4 w-4 accent-[#FF5A1F]" />
+                            <span>Step ${idx + 1}: ${escapeHtml(step)}</span>
+                          </span>
+                        </label>
+                      `).join('')}
+                    </div>
+                  `}
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderOnboarding() {
+      const onboardingClients = state.clients.filter(c => c.status === 'Onboarding' || c.onboardingProgress.some(v => !v));
+      return `
+        <div class="space-y-5">
+          <div>
+            <h1 class="font-display text-xl font-bold text-[#18181B] sm:text-2xl">Client Onboarding</h1>
+            <p class="mt-0.5 text-xs text-[#52525B]">Standardized 10-step launch checklist. Completing all 10 steps automatically activates the client.</p>
+          </div>
+
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div class="rounded-xl border border-[#E4E4E7] bg-white p-4">
+              <div class="text-xs text-[#52525B]">Active Onboarding</div>
+              <div class="mt-1 font-display text-2xl font-bold tabular-nums text-[#18181B]">${onboardingClients.length}</div>
+            </div>
+            <div class="rounded-xl border border-[#E4E4E7] bg-white p-4">
+              <div class="text-xs text-[#52525B]">Completed Clients</div>
+              <div class="mt-1 font-display text-2xl font-bold tabular-nums text-[#15803D]">${state.clients.length - onboardingClients.length}</div>
+            </div>
+            <div class="rounded-xl border border-[#E4E4E7] bg-white p-4">
+              <div class="text-xs text-[#52525B]">Avg. Onboarding Duration</div>
+              <div class="mt-1 font-display text-2xl font-bold tabular-nums text-[#18181B]">6.4 days</div>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            ${state.clients.map(c => {
+              const done = c.onboardingProgress.filter(Boolean).length;
+              const pct = Math.round((done / 10) * 100);
+              return `
+                <div class="rounded-xl border border-[#E4E4E7] bg-white p-5">
+                  <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <div class="flex items-center gap-2.5">
+                        <h2 class="font-display text-base font-bold text-[#18181B]">${escapeHtml(c.brand)}</h2>
+                        ${statusBadge(c.status)}
+                      </div>
+                      <p class="text-xs text-[#52525B]">Account Manager: ${escapeHtml(c.manager)} · ${done}/10 steps completed</p>
+                    </div>
+                    <div class="w-40">
+                      <div class="mb-1 flex justify-between text-[11px] font-semibold tabular-nums text-[#18181B]">
+                        <span>Progress</span><span>${pct}%</span>
+                      </div>
+                      <div class="h-2 w-full overflow-hidden rounded-full bg-[#F4F4F5]">
+                        <div class="h-full bg-[#FF5A1F] transition-all" style="width:${pct}%"></div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-5">
+                    ${ONBOARDING_STEPS.map((step, idx) => `
+                      <label class="flex min-h-[44px] cursor-pointer items-center gap-2 rounded-lg border border-[#E4E4E7] bg-[#F4F4F5] px-3 py-2 text-xs transition-colors hover:border-[#D4D4D8]">
+                        <input type="checkbox" data-onboard-step="${c.id}:${idx}" ${c.onboardingProgress[idx] ? 'checked' : ''} class="h-4 w-4 shrink-0 accent-[#FF5A1F]" />
+                        <span class="${c.onboardingProgress[idx] ? 'line-through text-[#52525B]' : 'text-[#18181B]'}">${idx + 1}. ${escapeHtml(step)}</span>
+                      </label>
+                    `).join('')}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderProjects() {
+      const statuses = ['To Do', 'In Progress', 'Under Review', 'Blocked', 'Completed'];
+      const q = state.searchQuery.toLowerCase();
+      const filtered = state.tasks.filter(t => !q || t.title.toLowerCase().includes(q) || t.client.toLowerCase().includes(q));
+
+      return `
+        <div class="space-y-5">
+          <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h1 class="font-display text-xl font-bold text-[#18181B] sm:text-2xl">Projects & Task Management</h1>
+              <p class="mt-0.5 text-xs text-[#52525B]">Track deliverables, priorities, and team accountability.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="inline-flex rounded-lg border border-[#E4E4E7] bg-[#F9FAFB] p-1">
+                <button type="button" data-proj-view="kanban" class="min-h-[34px] rounded-md px-3 text-xs font-medium ${state.projectView === 'kanban' ? 'bg-white text-[#18181B] shadow-sm' : 'text-[#52525B]'}">Kanban</button>
+                <button type="button" data-proj-view="list" class="min-h-[34px] rounded-md px-3 text-xs font-medium ${state.projectView === 'list' ? 'bg-white text-[#18181B] shadow-sm' : 'text-[#52525B]'}">List</button>
+              </div>
+              <button type="button" id="add-task-btn" class="min-h-[40px] rounded-lg bg-[#FF5A1F] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#E04810]">+ New Task</button>
+            </div>
+          </div>
+
+          ${state.projectView === 'kanban' ? `
+            <div class="flex gap-4 overflow-x-auto pb-3">
+              ${statuses.map(st => {
+                const items = filtered.filter(t => t.status === st);
+                return `
+                  <div class="w-72 shrink-0 rounded-xl border border-[#E4E4E7] bg-[#F9FAFB] p-3">
+                    <div class="mb-3 flex items-center justify-between">
+                      <span class="text-xs font-semibold text-[#18181B]">${st}</span>
+                      <span class="rounded-full bg-white px-2 py-0.5 text-[11px] tabular-nums text-[#52525B]">${items.length}</span>
+                    </div>
+                    <div class="space-y-2.5">
+                      ${items.length === 0 ? `<div class="rounded-lg border border-dashed border-[#E4E4E7] p-4 text-center text-xs text-[#52525B]">No tasks</div>` : items.map(t => `
+                        <div class="rounded-xl border border-[#E4E4E7] bg-white p-3.5">
+                          <div class="text-xs font-semibold text-[#18181B]">${escapeHtml(t.title)}</div>
+                          <div class="mt-1 text-[11px] text-[#52525B]">${escapeHtml(t.client)}</div>
+                          <div class="mt-2.5 flex items-center justify-between text-[11px]">
+                            <span class="text-[#52525B]">${escapeHtml(t.assignee)}</span>
+                            <span class="font-semibold ${t.priority === 'Urgent' || t.priority === 'High' ? 'text-[#FF5A1F]' : 'text-[#52525B]'}">${t.priority} · ${t.due}</span>
+                          </div>
+                          <div class="mt-2.5 border-t border-[#E4E4E7] pt-2">
+                            <select data-task-status="${t.id}" aria-label="Change status for ${escapeHtml(t.title)}" class="w-full min-h-[32px] rounded-md border border-[#D4D4D8] bg-[#F4F4F5] px-2 text-[11px] text-[#18181B]">
+                              ${statuses.map(s => `<option value="${s}" ${s === t.status ? 'selected' : ''}>${s}</option>`).join('')}
+                            </select>
+                          </div>
+                        </div>
+                      `).join('')}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          ` : `
+            <div class="overflow-x-auto rounded-xl border border-[#E4E4E7] bg-white">
+              <table class="w-full text-left text-xs">
+                <thead class="border-b border-[#E4E4E7] bg-[#F9FAFB] text-[#52525B]">
+                  <tr>
+                    <th class="px-4 py-3 font-semibold">Task</th>
+                    <th class="px-4 py-3 font-semibold">Client</th>
+                    <th class="px-4 py-3 font-semibold">Assignee</th>
+                    <th class="px-4 py-3 font-semibold">Priority</th>
+                    <th class="px-4 py-3 font-semibold">Status</th>
+                    <th class="px-4 py-3 font-semibold">Due</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[#E4E4E7]">
+                  ${filtered.map(t => `
+                    <tr class="hover:bg-[#F4F4F5]/70">
+                      <td class="px-4 py-3 font-semibold text-[#18181B]">${escapeHtml(t.title)}</td>
+                      <td class="px-4 py-3 text-[#52525B]">${escapeHtml(t.client)}</td>
+                      <td class="px-4 py-3 text-[#52525B]">${escapeHtml(t.assignee)}</td>
+                      <td class="px-4 py-3 font-semibold text-[#FF5A1F]">${t.priority}</td>
+                      <td class="px-4 py-3">${statusBadge(t.status)}</td>
+                      <td class="px-4 py-3 tabular-nums text-[#52525B]">${t.due}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function renderContentStudio() {
+      const platforms = ['All', 'Instagram Reels', 'YouTube Shorts', 'LinkedIn Posts'];
+      const q = state.searchQuery.toLowerCase();
+      const filtered = state.contentItems.filter(c => {
+        const matchPlatform = state.contentPlatformFilter === 'All' || c.platform === state.contentPlatformFilter;
+        const matchQuery = !q || c.title.toLowerCase().includes(q) || c.clientName.toLowerCase().includes(q);
+        return matchPlatform && matchQuery;
+      });
+
+      return `
+        <div class="space-y-5">
+          <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h1 class="font-display text-xl font-bold text-[#18181B] sm:text-2xl">Content Production Studio</h1>
+              <p class="mt-0.5 text-xs text-[#52525B]">Manage scripts, captions, versions, and submit deliverables to the Client Approval Portal.</p>
+            </div>
+            <button type="button" id="add-content-btn" class="min-h-[40px] rounded-lg bg-[#FF5A1F] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#E04810]">+ New Content Item</button>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            ${platforms.map(p => `
+              <button type="button" data-platform-filter="${p}" class="min-h-[36px] rounded-lg border px-3 text-xs font-medium transition-colors ${state.contentPlatformFilter === p ? 'border-[#FF5A1F] bg-[#FF5A1F]/15 text-[#FF5A1F]' : 'border-[#E4E4E7] bg-white text-[#52525B] hover:text-[#18181B]'}">${p}</button>
+            `).join('')}
+          </div>
+
+          <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+            ${filtered.map(item => `
+              <div class="flex flex-col justify-between rounded-xl border border-[#E4E4E7] bg-white p-5">
+                <div>
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="rounded-md bg-[#713BCA]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#6D28D9]">${escapeHtml(item.platform)}</span>
+                    ${statusBadge(item.stage)}
+                  </div>
+                  <h2 class="mt-3 font-display text-base font-bold text-[#18181B]">${escapeHtml(item.title)}</h2>
+                  <p class="mt-1 text-xs text-[#52525B]">${escapeHtml(item.clientName)} · Version ${item.version} · Due ${item.due}</p>
+                  <div class="mt-3 rounded-lg border border-[#E4E4E7] bg-[#F4F4F5] p-3">
+                    <div class="text-[11px] font-semibold text-[#52525B]">Script Preview</div>
+                    <p class="mt-1 text-xs text-[#18181B]">${escapeHtml(item.script)}</p>
+                  </div>
+                </div>
+                <div class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#E4E4E7] pt-3">
+                  <span class="text-[11px] text-[#52525B]">Creator: ${escapeHtml(item.creator)} · Editor: ${escapeHtml(item.editor)}</span>
+                  <div class="flex gap-2">
+                    <button type="button" data-inspect-content="${item.id}" class="min-h-[34px] rounded-lg border border-[#D4D4D8] bg-[#F9FAFB] px-3 text-xs font-medium text-[#18181B] hover:border-[#FF5A1F]">Inspect</button>
+                    ${item.stage !== 'Client Approval' && item.stage !== 'Approved' ? `
+                      <button type="button" data-submit-approval="${item.id}" class="min-h-[34px] rounded-lg bg-[#FF5A1F] px-3 text-xs font-semibold text-white hover:bg-[#E04810]">Send to Client</button>
+                    ` : ''}
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderApprovals() {
+      const isClientRole = state.role === 'client';
+      const items = state.contentItems.filter(c => {
+        if (isClientRole && c.clientId !== 'cl-1') return false;
+        return ['Client Approval', 'Revision Requested', 'Approved'].includes(c.stage);
+      });
+
+      return `
+        <div class="space-y-5">
+          <div>
+            <h1 class="font-display text-xl font-bold text-[#18181B] sm:text-2xl">Client Approval Portal</h1>
+            <p class="mt-0.5 text-xs text-[#52525B]">${isClientRole ? 'Viewing deliverables for Mehta Fitness & Longevity. Every approval or revision is timestamped.' : 'External client review interface. Actions record user identity and timestamp.'}</p>
+          </div>
+
+          ${items.length === 0 ? `
+            <div class="rounded-xl border border-[#E4E4E7] bg-white p-8 text-center text-xs text-[#52525B]">No deliverables currently waiting for review.</div>
+          ` : `
+            <div class="grid grid-cols-1 gap-5 lg:grid-cols-2">
+              ${items.map(item => `
+                <div class="rounded-xl border border-[#E4E4E7] bg-white p-5">
+                  <div class="flex items-start justify-between gap-3">
+                    <div>
+                      <div class="text-xs font-semibold text-[#FF5A1F]">${escapeHtml(item.clientName)} · ${escapeHtml(item.platform)}</div>
+                      <h2 class="mt-1 font-display text-base font-bold text-[#18181B]">${escapeHtml(item.title)}</h2>
+                    </div>
+                    ${statusBadge(item.stage)}
+                  </div>
+
+                  <div class="mt-4 rounded-xl border border-[#E4E4E7] bg-[#F4F4F5] p-4">
+                    <div class="flex items-center justify-between text-[11px] text-[#52525B]">
+                      <span>Deliverable Preview (${item.version})</span>
+                      <span>Due ${item.due}</span>
+                    </div>
+                    <p class="mt-2 text-xs text-[#18181B]"><strong class="text-[#52525B]">Script:</strong> ${escapeHtml(item.script)}</p>
+                    <p class="mt-2 text-xs text-[#18181B]"><strong class="text-[#52525B]">Caption:</strong> ${escapeHtml(item.caption)}</p>
+                    <p class="mt-1 text-[11px] text-[#6D28D9]">${escapeHtml(item.hashtags)}</p>
+                  </div>
+
+                  ${item.comments.length > 0 ? `
+                    <div class="mt-3 space-y-1.5">
+                      ${item.comments.map(cm => `
+                        <div class="rounded-lg border border-[#E4E4E7] bg-[#F9FAFB] px-3 py-2 text-xs">
+                          <div class="flex justify-between text-[11px] text-[#52525B]">
+                            <span class="font-semibold text-[#18181B]">${escapeHtml(cm.author)}</span>
+                            <span>${escapeHtml(cm.time)}</span>
+                          </div>
+                          <p class="mt-0.5 text-[#18181B]">${escapeHtml(cm.text)}</p>
+                        </div>
+                      `).join('')}
+                    </div>
+                  ` : ''}
+
+                  <div class="mt-4 flex flex-wrap gap-2 border-t border-[#E4E4E7] pt-3">
+                    <button type="button" data-approve-item="${item.id}" class="min-h-[40px] flex-1 rounded-lg bg-[#16A34A] px-4 text-xs font-semibold text-white hover:bg-[#15803D]">Approve Content</button>
+                    <button type="button" data-revise-item="${item.id}" class="min-h-[40px] flex-1 rounded-lg border border-[#EF4444]/40 bg-[#EF4444]/10 px-4 text-xs font-semibold text-[#B91C1C] hover:bg-[#EF4444]/20">Request Revision</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function renderAnalytics() {
+      const clientId = state.role === 'client' ? 'cl-1' : state.analyticsClientId;
+      const client = state.clients.find(c => c.id === clientId) || state.clients[0];
+      const data = state.analyticsData[client.id];
+
+      return `
+        <div class="space-y-5">
+          <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h1 class="font-display text-xl font-bold text-[#18181B] sm:text-2xl">Social Media Analytics</h1>
+              <p class="mt-0.5 text-xs text-[#52525B]">Source: <span class="font-semibold text-[#15803D]">${escapeHtml(data.source)}</span> (no estimated figures).</p>
+            </div>
+            ${state.role !== 'client' ? `
+              <select id="analytics-client-select" aria-label="Select client for analytics" class="min-h-[40px] rounded-lg border border-[#D4D4D8] bg-white px-3 text-xs font-medium text-[#18181B]">
+                ${state.clients.map(c => `<option value="${c.id}" ${c.id === client.id ? 'selected' : ''}>${escapeHtml(c.brand)}</option>`).join('')}
+              </select>
+            ` : ''}
+          </div>
+
+          <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+            <div class="rounded-xl border border-[#E4E4E7] bg-white p-4">
+              <div class="text-xs text-[#52525B]">Total Views</div>
+              <div class="mt-1 font-display text-2xl font-bold tabular-nums text-[#18181B]">${data.views}</div>
+            </div>
+            <div class="rounded-xl border border-[#E4E4E7] bg-white p-4">
+              <div class="text-xs text-[#52525B]">Unique Reach</div>
+              <div class="mt-1 font-display text-2xl font-bold tabular-nums text-[#18181B]">${data.reach}</div>
+            </div>
+            <div class="rounded-xl border border-[#E4E4E7] bg-white p-4">
+              <div class="text-xs text-[#52525B]">Engagement Rate</div>
+              <div class="mt-1 font-display text-2xl font-bold tabular-nums text-[#FF5A1F]">${data.engagement}</div>
+            </div>
+            <div class="rounded-xl border border-[#E4E4E7] bg-white p-4">
+              <div class="text-xs text-[#52525B]">Followers Gained</div>
+              <div class="mt-1 font-display text-2xl font-bold tabular-nums text-[#15803D]">${data.followersGained}</div>
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-[#E4E4E7] bg-white p-5">
+            <h2 class="mb-4 font-display text-sm font-bold text-[#18181B]">Platform Growth Comparison (Views in Thousands)</h2>
+            <div class="relative h-72 w-full">
+              <canvas id="analytics-chart"></canvas>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function initAnalyticsChart() {
+      const canvas = document.getElementById('analytics-chart');
+      if (!canvas || !window.Chart) return;
+      const clientId = state.role === 'client' ? 'cl-1' : state.analyticsClientId;
+      const d = state.analyticsData[clientId] || state.analyticsData['cl-1'];
+      state.activeChart = new Chart(canvas.getContext('2d'), {
+        type: 'line',
+        data: {
+          labels: d.labels,
+          datasets: [
+            {
+              label: 'Instagram Views (K)',
+              data: d.igViews,
+              borderColor: '#FF5A1F',
+              backgroundColor: 'rgba(255, 90, 31, 0.15)',
+              fill: true,
+              tension: 0.35
+            },
+            {
+              label: 'YouTube / LinkedIn Views (K)',
+              data: d.ytViews,
+              borderColor: '#713BCA',
+              backgroundColor: 'rgba(113, 59, 202, 0.15)',
+              fill: true,
+              tension: 0.35
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: '#52525B' } } },
+          scales: {
+            x: { ticks: { color: '#52525B' }, grid: { color: '#E4E4E7' } },
+            y: { ticks: { color: '#52525B' }, grid: { color: '#E4E4E7' } }
+          }
+        }
+      });
+    }
+
+    function renderTeam() {
+      return `
+        <div class="space-y-5">
+          <div>
+            <h1 class="font-display text-xl font-bold text-[#18181B] sm:text-2xl">Employee & Performance Management</h1>
+            <p class="mt-0.5 text-xs text-[#52525B]">Role-configured KPIs combining on-time delivery, revision rate, quality review, and workload.</p>
+          </div>
+          <div class="overflow-x-auto rounded-xl border border-[#E4E4E7] bg-white">
+            <table class="w-full text-left text-xs">
+              <thead class="border-b border-[#E4E4E7] bg-[#F9FAFB] text-[#52525B]">
+                <tr>
+                  <th class="px-4 py-3 font-semibold">Team Member</th>
+                  <th class="px-4 py-3 font-semibold">Department</th>
+                  <th class="px-4 py-3 font-semibold">Clients</th>
+                  <th class="px-4 py-3 font-semibold">Workload</th>
+                  <th class="px-4 py-3 font-semibold">On-Time %</th>
+                  <th class="px-4 py-3 font-semibold">Revision Rate</th>
+                  <th class="px-4 py-3 font-semibold">Quality</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[#E4E4E7]">
+                ${state.team.map(m => `
+                  <tr class="hover:bg-[#F4F4F5]/70">
+                    <td class="px-4 py-3">
+                      <div class="font-semibold text-[#18181B]">${escapeHtml(m.name)}</div>
+                      <div class="text-[11px] text-[#52525B]">${escapeHtml(m.role)}</div>
+                    </td>
+                    <td class="px-4 py-3 text-[#52525B]">${escapeHtml(m.dept)}</td>
+                    <td class="px-4 py-3 tabular-nums text-[#18181B]">${m.clients}</td>
+                    <td class="px-4 py-3">
+                      <div class="flex items-center gap-2">
+                        <div class="h-1.5 w-20 overflow-hidden rounded-full bg-[#F4F4F5]">
+                          <div class="h-full ${m.workload > 85 ? 'bg-[#F59E0B]' : 'bg-[#FF5A1F]'}" style="width:${m.workload}%"></div>
+                        </div>
+                        <span class="tabular-nums text-[#18181B]">${m.workload}%</span>
+                      </div>
+                    </td>
+                    <td class="px-4 py-3 tabular-nums font-semibold text-[#15803D]">${m.onTime}%</td>
+                    <td class="px-4 py-3 tabular-nums text-[#52525B]">${m.revisionRate}%</td>
+                    <td class="px-4 py-3 tabular-nums font-semibold text-[#18181B]">${m.quality} / 5.0</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderFinance() {
+      const paid = state.invoices.filter(i => i.status === 'Paid').reduce((s, i) => s + i.amount, 0);
+      const pending = state.invoices.filter(i => i.status !== 'Paid').reduce((s, i) => s + i.amount, 0);
+
+      return `
+        <div class="space-y-5">
+          <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h1 class="font-display text-xl font-bold text-[#18181B] sm:text-2xl">Billing & Subscription Management</h1>
+              <p class="mt-0.5 text-xs text-[#52525B]">Transaction records and payment references only (zero raw card details stored).</p>
+            </div>
+            <button type="button" id="add-invoice-btn" class="min-h-[40px] rounded-lg bg-[#FF5A1F] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#E04810]">+ Create Invoice</button>
+          </div>
+
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div class="rounded-xl border border-[#E4E4E7] bg-white p-4">
+              <div class="text-xs text-[#52525B]">Collected This Cycle</div>
+              <div class="mt-1 font-display text-2xl font-bold tabular-nums text-[#15803D]">${formatINR(paid)}</div>
+            </div>
+            <div class="rounded-xl border border-[#E4E4E7] bg-white p-4">
+              <div class="text-xs text-[#52525B]">Outstanding Balance</div>
+              <div class="mt-1 font-display text-2xl font-bold tabular-nums text-[#B45309]">${formatINR(pending)}</div>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto rounded-xl border border-[#E4E4E7] bg-white">
+            <table class="w-full text-left text-xs">
+              <thead class="border-b border-[#E4E4E7] bg-[#F9FAFB] text-[#52525B]">
+                <tr>
+                  <th class="px-4 py-3 font-semibold">Invoice</th>
+                  <th class="px-4 py-3 font-semibold">Client</th>
+                  <th class="px-4 py-3 font-semibold">Amount</th>
+                  <th class="px-4 py-3 font-semibold">Due Date</th>
+                  <th class="px-4 py-3 font-semibold">Reference</th>
+                  <th class="px-4 py-3 font-semibold">Status</th>
+                  <th class="px-4 py-3 font-semibold">Action</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[#E4E4E7]">
+                ${state.invoices.map(inv => `
+                  <tr class="hover:bg-[#F4F4F5]/70">
+                    <td class="px-4 py-3 font-semibold text-[#18181B]">${escapeHtml(inv.id)}</td>
+                    <td class="px-4 py-3 text-[#18181B]">${escapeHtml(inv.client)}</td>
+                    <td class="px-4 py-3 tabular-nums font-semibold text-[#18181B]">${formatINR(inv.amount)}</td>
+                    <td class="px-4 py-3 tabular-nums text-[#52525B]">${inv.dueDate}</td>
+                    <td class="px-4 py-3 text-[#52525B]">${escapeHtml(inv.method)}</td>
+                    <td class="px-4 py-3">${statusBadge(inv.status)}</td>
+                    <td class="px-4 py-3">
+                      ${inv.status !== 'Paid'
+                        ? `<button type="button" data-mark-paid="${inv.id}" class="min-h-[32px] rounded-md bg-[#22C55E]/20 px-2.5 text-[11px] font-semibold text-[#15803D] hover:bg-[#22C55E]/30">Mark Paid</button>`
+                        : `<span class="text-[#52525B]">Settled</span>`}
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSettings() {
+      return `
+        <div class="space-y-6">
+          <div>
+            <h1 class="font-display text-xl font-bold text-[#18181B] sm:text-2xl">Automation Engine & Audit Logs</h1>
+            <p class="mt-0.5 text-xs text-[#52525B]">Automation with human approval gates and immutable event logging.</p>
+          </div>
+
+          <div class="grid grid-cols-1 gap-5 lg:grid-cols-2">
+            <div class="space-y-3 rounded-xl border border-[#E4E4E7] bg-white p-5">
+              <h2 class="font-display text-sm font-bold text-[#18181B]">Active Automation Rules</h2>
+              ${state.automations.map(a => `
+                <div class="flex items-start justify-between gap-3 rounded-lg border border-[#E4E4E7] bg-[#F4F4F5] p-3.5">
+                  <div>
+                    <div class="text-xs font-semibold text-[#18181B]">${escapeHtml(a.name)}</div>
+                    <p class="mt-0.5 text-[11px] text-[#52525B]">${escapeHtml(a.desc)}</p>
+                  </div>
+                  <button type="button" data-toggle-auto="${a.id}" class="min-h-[32px] shrink-0 rounded-full px-3 text-[11px] font-semibold ${a.enabled ? 'bg-[#22C55E]/20 text-[#15803D]' : 'bg-[#292A31] text-[#52525B]'}">
+                    ${a.enabled ? 'Enabled' : 'Paused'}
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="rounded-xl border border-[#E4E4E7] bg-white p-5">
+              <h2 class="font-display text-sm font-bold text-[#18181B]">Immutable Audit Log</h2>
+              <div class="mt-3 max-h-96 space-y-2.5 overflow-y-auto">
+                ${state.auditLogs.map(log => `
+                  <div class="rounded-lg border border-[#E4E4E7] bg-[#F4F4F5] p-3">
+                    <div class="flex items-center justify-between text-[11px] text-[#52525B]">
+                      <span class="font-semibold text-[#FF5A1F]">${escapeHtml(log.actor)}</span>
+                      <span class="tabular-nums">${escapeHtml(log.time)}</span>
+                    </div>
+                    <p class="mt-1 text-xs text-[#18181B]">${escapeHtml(log.action)}</p>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // MAIN RENDER & EVENT BINDING
+    // =========================================================================
+    function render() {
+      destroyChart();
+      renderSidebar();
+      const main = document.getElementById('main-content');
+
+      const views = {
+        dashboard: renderDashboard,
+        crm: renderCRM,
+        clients: renderClients,
+        onboarding: renderOnboarding,
+        projects: renderProjects,
+        content: renderContentStudio,
+        approvals: renderApprovals,
+        analytics: renderAnalytics,
+        team: renderTeam,
+        finance: renderFinance,
+        settings: renderSettings
+      };
+
+      main.innerHTML = (views[state.activeTab] || renderDashboard)();
+      if (window.lucide) lucide.createIcons();
+
+      if (state.activeTab === 'dashboard') initDashboardChart();
+      if (state.activeTab === 'analytics') initAnalyticsChart();
+
+      bindViewEvents();
+    }
+
+    function bindViewEvents() {
+      // Dashboard range & jump links
+      document.querySelectorAll('[data-range]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.dateRange = btn.getAttribute('data-range');
+          render();
+        });
+      });
+      document.querySelectorAll('[data-jump]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeTab = btn.getAttribute('data-jump');
+          render();
+        });
+      });
+
+      // CRM
+      document.querySelectorAll('[data-crm-view]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.crmView = btn.getAttribute('data-crm-view');
+          render();
+        });
+      });
+      document.querySelectorAll('[data-lead-stage]').forEach(sel => {
+        sel.addEventListener('change', () => {
+          const id = sel.getAttribute('data-lead-stage');
+          const lead = state.leads.find(l => l.id === id);
+          if (lead) {
+            lead.stage = sel.value;
+            addAuditLog(`Moved lead ${lead.company} to ${lead.stage}`);
+            showToast(`${lead.company} moved to ${lead.stage}`);
+            render();
+          }
+        });
+      });
+      document.querySelectorAll('[data-convert-lead]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-convert-lead');
+          const lead = state.leads.find(l => l.id === id);
+          if (!lead) return;
+          const newId = 'cl-' + (state.clients.length + 1);
+          state.clients.unshift({
+            id: newId,
+            name: lead.name,
+            brand: lead.company,
+            industry: 'New Retainer',
+            status: 'Onboarding',
+            manager: lead.owner,
+            package: 'Custom Agency Retainer',
+            mrr: lead.value,
+            renewalDate: '2027-06-01',
+            strategyApproved: false,
+            strategy: {
+              positioning: 'Pending onboarding discovery questionnaire.',
+              audience: 'Pending',
+              voice: 'Pending',
+              pillars: ['Discovery Pillar 1', 'Discovery Pillar 2'],
+              competitors: 'Pending'
+            },
+            onboardingProgress: [true, false, false, false, false, false, false, false, false, false],
+            offboardingProgress: Array(10).fill(false)
+          });
+          state.analyticsData[newId] = {
+            source: 'Awaiting OAuth Connection',
+            views: '0',
+            reach: '0',
+            engagement: '0.0%',
+            followersGained: '+0',
+            labels: ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+            igViews: [0, 0, 0, 0, 0, 0],
+            ytViews: [0, 0, 0, 0, 0, 0]
+          };
+          state.leads = state.leads.filter(l => l.id !== id);
+          state.selectedClientId = newId;
+          state.activeTab = 'onboarding';
+          state.notifications.unshift({ id: 'nf-' + Date.now(), text: `Automation A triggered: ${lead.company} onboarding checklist created.`, time: 'Just now', unread: true });
+          addAuditLog(`Converted Won lead ${lead.company} to Client & triggered Automation A`);
+          showToast(`Converted ${lead.company} & generated 10-step onboarding`);
+          render();
+        });
+      });
+      const addLeadBtn = document.getElementById('add-lead-btn');
+      if (addLeadBtn) addLeadBtn.addEventListener('click', openAddLeadModal);
+
+      // Clients
+      document.querySelectorAll('[data-select-client]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedClientId = btn.getAttribute('data-select-client');
+          render();
+        });
+      });
+      document.querySelectorAll('[data-client-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.clientDetailTab = btn.getAttribute('data-client-tab');
+          render();
+        });
+      });
+      document.querySelectorAll('[data-toggle-strategy]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const cid = btn.getAttribute('data-toggle-strategy');
+          const c = state.clients.find(x => x.id === cid);
+          if (c) {
+            c.strategyApproved = !c.strategyApproved;
+            addAuditLog(`${c.strategyApproved ? 'Approved' : 'Reopened'} brand strategy for ${c.brand}`);
+            showToast(`Brand strategy ${c.strategyApproved ? 'approved' : 'reopened'}`);
+            render();
+          }
+        });
+      });
+      document.querySelectorAll('[data-offboard-step]').forEach(chk => {
+        chk.addEventListener('change', () => {
+          const [cid, idx] = chk.getAttribute('data-offboard-step').split(':');
+          const c = state.clients.find(x => x.id === cid);
+          if (c) {
+            c.offboardingProgress[Number(idx)] = chk.checked;
+            if (c.offboardingProgress.every(Boolean)) c.status = 'Offboarded';
+            addAuditLog(`Updated offboarding step ${Number(idx) + 1} for ${c.brand}`);
+            render();
+          }
+        });
+      });
+
+      // Onboarding
+      document.querySelectorAll('[data-onboard-step]').forEach(chk => {
+        chk.addEventListener('change', () => {
+          const [cid, idx] = chk.getAttribute('data-onboard-step').split(':');
+          const c = state.clients.find(x => x.id === cid);
+          if (c) {
+            c.onboardingProgress[Number(idx)] = chk.checked;
+            if (c.onboardingProgress.every(Boolean) && c.status === 'Onboarding') {
+              c.status = 'Active';
+              showToast(`${c.brand} completed onboarding and is now Active!`);
+            }
+            addAuditLog(`Updated onboarding step ${Number(idx) + 1} for ${c.brand}`);
+            render();
+          }
+        });
+      });
+
+      // Projects
+      document.querySelectorAll('[data-proj-view]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.projectView = btn.getAttribute('data-proj-view');
+          render();
+        });
+      });
+      document.querySelectorAll('[data-task-status]').forEach(sel => {
+        sel.addEventListener('change', () => {
+          const id = sel.getAttribute('data-task-status');
+          const t = state.tasks.find(x => x.id === id);
+          if (t) {
+            t.status = sel.value;
+            addAuditLog(`Updated task "${t.title}" to ${t.status}`);
+            showToast(`Task marked ${t.status}`);
+            render();
+          }
+        });
+      });
+      const addTaskBtn = document.getElementById('add-task-btn');
+      if (addTaskBtn) addTaskBtn.addEventListener('click', openAddTaskModal);
+
+      // Content Studio
+      document.querySelectorAll('[data-platform-filter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.contentPlatformFilter = btn.getAttribute('data-platform-filter');
+          render();
+        });
+      });
+      document.querySelectorAll('[data-submit-approval]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-submit-approval');
+          const item = state.contentItems.find(x => x.id === id);
+          if (item) {
+            item.stage = 'Client Approval';
+            state.notifications.unshift({ id: 'nf-' + Date.now(), text: `Automation C: ${item.clientName} notified for "${item.title}".`, time: 'Just now', unread: true });
+            addAuditLog(`Submitted "${item.title}" to Client Approval Portal`);
+            showToast('Sent to Client Approval Portal');
+            render();
+          }
+        });
+      });
+      document.querySelectorAll('[data-inspect-content]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-inspect-content');
+          const item = state.contentItems.find(x => x.id === id);
+          if (!item) return;
+          openModal(item.title, `
+            <div class="space-y-3 text-xs">
+              <div class="flex flex-wrap gap-2">${statusBadge(item.stage)} <span class="text-[#52525B]">${escapeHtml(item.clientName)} · ${escapeHtml(item.platform)}</span></div>
+              <div><div class="font-semibold text-[#52525B]">Script</div><p class="mt-1 rounded-lg border border-[#E4E4E7] bg-[#F4F4F5] p-3 text-[#18181B]">${escapeHtml(item.script)}</p></div>
+              <div><div class="font-semibold text-[#52525B]">Caption</div><p class="mt-1 rounded-lg border border-[#E4E4E7] bg-[#F4F4F5] p-3 text-[#18181B]">${escapeHtml(item.caption)}</p></div>
+              <div><div class="font-semibold text-[#52525B]">Hashtags</div><p class="mt-1 text-[#6D28D9]">${escapeHtml(item.hashtags)}</p></div>
+            </div>
+          `);
+        });
+      });
+      const addContentBtn = document.getElementById('add-content-btn');
+      if (addContentBtn) addContentBtn.addEventListener('click', openAddContentModal);
+
+      // Approvals
+      document.querySelectorAll('[data-approve-item]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-approve-item');
+          const item = state.contentItems.find(x => x.id === id);
+          if (item) {
+            item.stage = 'Approved';
+            item.comments.push({ author: ROLE_CONFIG[state.role].name, time: 'Just now', text: 'Approved for scheduled publishing.' });
+            addAuditLog(`Approved content "${item.title}"`);
+            showToast(`Approved "${item.title}"`);
+            render();
+          }
+        });
+      });
+      document.querySelectorAll('[data-revise-item]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-revise-item');
+          const item = state.contentItems.find(x => x.id === id);
+          if (!item) return;
+          openModal(`Request Revision · ${item.title}`, `
+            <form id="revise-form" class="space-y-4">
+              <div>
+                <label for="rev-note" class="block text-xs font-medium text-[#52525B]">Revision Notes (required)</label>
+                <textarea id="rev-note" required rows="3" placeholder="Specify exact timestamp or caption change..." class="mt-1.5 w-full rounded-lg border border-[#D4D4D8] bg-[#F4F4F5] p-3 text-xs text-[#18181B] focus:border-[#FF5A1F] focus:outline-none"></textarea>
+              </div>
+              <button type="submit" class="min-h-[40px] w-full rounded-lg bg-[#EF4444] px-4 text-xs font-semibold text-white hover:bg-[#DC2626]">Submit Revision Request</button>
+            </form>
+          `);
+          document.getElementById('revise-form').addEventListener('submit', e => {
+            e.preventDefault();
+            const note = document.getElementById('rev-note').value.trim();
+            if (!note) return;
+            item.stage = 'Revision Requested';
+            item.comments.push({ author: ROLE_CONFIG[state.role].name, time: 'Just now', text: note });
+            addAuditLog(`Requested revision on "${item.title}": ${note}`);
+            closeModal();
+            showToast('Revision request logged', 'warning');
+            render();
+          });
+        });
+      });
+
+      // Analytics
+      const analyticsSelect = document.getElementById('analytics-client-select');
+      if (analyticsSelect) {
+        analyticsSelect.addEventListener('change', () => {
+          state.analyticsClientId = analyticsSelect.value;
+          render();
+        });
+      }
+
+      // Finance
+      document.querySelectorAll('[data-mark-paid]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-mark-paid');
+          const inv = state.invoices.find(x => x.id === id);
+          if (inv) {
+            inv.status = 'Paid';
+            addAuditLog(`Recorded payment for ${inv.id} (${formatINR(inv.amount)})`);
+            showToast(`Invoice ${inv.id} marked Paid`);
+            render();
+          }
+        });
+      });
+      const addInvBtn = document.getElementById('add-invoice-btn');
+      if (addInvBtn) addInvBtn.addEventListener('click', openAddInvoiceModal);
+
+      // Settings / Automations
+      document.querySelectorAll('[data-toggle-auto]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-toggle-auto');
+          const a = state.automations.find(x => x.id === id);
+          if (a) {
+            a.enabled = !a.enabled;
+            addAuditLog(`${a.enabled ? 'Enabled' : 'Paused'} ${a.name}`);
+            showToast(`${a.name} ${a.enabled ? 'enabled' : 'paused'}`);
+            render();
+          }
+        });
+      });
+    }
+
+    // =========================================================================
+    // CREATE MODALS
+    // =========================================================================
+    function openAddLeadModal() {
+      openModal('Add New CRM Lead', `
+        <form id="lead-form" class="space-y-3.5 text-xs">
+          <div>
+            <label class="block font-medium text-[#52525B]">Brand / Company Name</label>
+            <input id="lf-company" required class="mt-1 h-10 w-full rounded-lg border border-[#D4D4D8] bg-[#F4F4F5] px-3 text-[#18181B]" placeholder="e.g. Zest Skincare" />
+          </div>
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <label class="block font-medium text-[#52525B]">Contact Name</label>
+              <input id="lf-name" required class="mt-1 h-10 w-full rounded-lg border border-[#D4D4D8] bg-[#F4F4F5] px-3 text-[#18181B]" placeholder="e.g. Tanya Verma" />
+            </div>
+            <div>
+              <label class="block font-medium text-[#52525B]">Monthly Value (₹)</label>
+              <input id="lf-val" type="number" required value="140000" class="mt-1 h-10 w-full rounded-lg border border-[#D4D4D8] bg-[#F4F4F5] px-3 text-[#18181B]" />
+            </div>
+          </div>
+          <div>
+            <label class="block font-medium text-[#52525B]">Notes</label>
+            <input id="lf-notes" class="mt-1 h-10 w-full rounded-lg border border-[#D4D4D8] bg-[#F4F4F5] px-3 text-[#18181B]" placeholder="Scope & requirements" />
+          </div>
+          <button type="submit" class="min-h-[40px] w-full rounded-lg bg-[#FF5A1F] font-semibold text-white hover:bg-[#E04810]">Create Lead</button>
+        </form>
+      `);
+      document.getElementById('lead-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const company = document.getElementById('lf-company').value.trim();
+        const name = document.getElementById('lf-name').value.trim();
+        const value = Number(document.getElementById('lf-val').value) || 100000;
+        const notes = document.getElementById('lf-notes').value.trim() || 'Inbound agency enquiry.';
+        state.leads.unshift({ id: 'ld-' + Date.now(), name, company, stage: 'New Lead', value, source: 'Manual Entry', owner: 'Ananya Sen', expectedClose: '2026-12-30', notes });
+        addAuditLog(`Created CRM lead: ${company} (${formatINR(value)})`);
+        closeModal();
+        showToast(`Lead ${company} added`);
+        state.activeTab = 'crm';
+        render();
+      });
+    }
+
+    function openAddTaskModal() {
+      openModal('Create Agency Task', `
+        <form id="task-form" class="space-y-3.5 text-xs">
+          <div>
+            <label class="block font-medium text-[#52525B]">Task Title</label>
+            <input id="tf-title" required class="mt-1 h-10 w-full rounded-lg border border-[#D4D4D8] bg-[#F4F4F5] px-3 text-[#18181B]" placeholder="e.g. Edit December founder reel" />
+          </div>
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <label class="block font-medium text-[#52525B]">Client</label>
+              <select id="tf-client" class="mt-1 h-10 w-full rounded-lg border border-[#D4D4D8] bg-[#F4F4F5] px-3 text-[#18181B]">
+                ${state.clients.map(c => `<option value="${escapeHtml(c.brand)}">${escapeHtml(c.brand)}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block font-medium text-[#52525B]">Priority</label>
+              <select id="tf-prio" class="mt-1 h-10 w-full rounded-lg border border-[#D4D4D8] bg-[#F4F4F5] px-3 text-[#18181B]">
+                <option>Medium</option><option>High</option><option>Urgent</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="min-h-[40px] w-full rounded-lg bg-[#FF5A1F] font-semibold text-white hover:bg-[#E04810]">Add Task</button>
+        </form>
+      `);
+      document.getElementById('task-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const title = document.getElementById('tf-title').value.trim();
+        const client = document.getElementById('tf-client').value;
+        const priority = document.getElementById('tf-prio').value;
+        state.tasks.unshift({ id: 'tk-' + Date.now(), title, client, assignee: 'Kabir Verma', priority, status: 'To Do', due: '2026-12-08' });
+        addAuditLog(`Created task "${title}" for ${client}`);
+        closeModal();
+        showToast('Task created');
+        state.activeTab = 'projects';
+        render();
+      });
+    }
+
+    function openAddContentModal() {
+      openModal('New Content Production Item', `
+        <form id="content-form" class="space-y-3.5 text-xs">
+          <div>
+            <label class="block font-medium text-[#52525B]">Content Title</label>
+            <input id="cf-title" required class="mt-1 h-10 w-full rounded-lg border border-[#D4D4D8] bg-[#F4F4F5] px-3 text-[#18181B]" placeholder="e.g. 5 Mistakes in B2B Personal Branding" />
+          </div>
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <label class="block font-medium text-[#52525B]">Client</label>
+              <select id="cf-client" class="mt-1 h-10 w-full rounded-lg border border-[#D4D4D8] bg-[#F4F4F5] px-3 text-[#18181B]">
+                ${state.clients.map(c => `<option value="${c.id}">${escapeHtml(c.brand)}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block font-medium text-[#52525B]">Platform</label>
+              <select id="cf-platform" class="mt-1 h-10 w-full rounded-lg border border-[#D4D4D8] bg-[#F4F4F5] px-3 text-[#18181B]">
+                <option>Instagram Reels</option><option>YouTube Shorts</option><option>LinkedIn Posts</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block font-medium text-[#52525B]">Script / Hook</label>
+            <textarea id="cf-script" rows="3" required class="mt-1 w-full rounded-lg border border-[#D4D4D8] bg-[#F4F4F5] p-3 text-[#18181B]" placeholder="Write hook and core beats..."></textarea>
+          </div>
+          <button type="submit" class="min-h-[40px] w-full rounded-lg bg-[#FF5A1F] font-semibold text-white hover:bg-[#E04810]">Create Content Item</button>
+        </form>
+      `);
+      document.getElementById('content-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const title = document.getElementById('cf-title').value.trim();
+        const clientId = document.getElementById('cf-client').value;
+        const client = state.clients.find(c => c.id === clientId);
+        const platform = document.getElementById('cf-platform').value;
+        const script = document.getElementById('cf-script').value.trim();
+        state.contentItems.unshift({
+          id: 'ct-' + Date.now(),
+          title,
+          clientId,
+          clientName: client ? client.brand : 'Client',
+          platform,
+          stage: 'Script Writing',
+          creator: 'Ishaan Roy',
+          editor: 'Kabir Verma',
+          due: '2026-12-10',
+          version: 'v1.0',
+          script,
+          caption: 'Draft caption pending copy polish.',
+          hashtags: '#HypeLabMedia #PersonalBranding',
+          comments: []
+        });
+        addAuditLog(`Created content item "${title}"`);
+        closeModal();
+        showToast('Content item added to studio');
+        state.activeTab = 'content';
+        render();
+      });
+    }
+
+    function openAddInvoiceModal() {
+      openModal('Create Client Invoice', `
+        <form id="inv-form" class="space-y-3.5 text-xs">
+          <div>
+            <label class="block font-medium text-[#52525B]">Client</label>
+            <select id="if-client" class="mt-1 h-10 w-full rounded-lg border border-[#D4D4D8] bg-[#F4F4F5] px-3 text-[#18181B]">
+              ${state.clients.map(c => `<option value="${escapeHtml(c.brand)}">${escapeHtml(c.brand)}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="block font-medium text-[#52525B]">Amount (₹)</label>
+            <input id="if-amount" type="number" required value="150000" class="mt-1 h-10 w-full rounded-lg border border-[#D4D4D8] bg-[#F4F4F5] px-3 text-[#18181B]" />
+          </div>
+          <button type="submit" class="min-h-[40px] w-full rounded-lg bg-[#FF5A1F] font-semibold text-white hover:bg-[#E04810]">Issue Invoice</button>
+        </form>
+      `);
+      document.getElementById('inv-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const client = document.getElementById('if-client').value;
+        const amount = Number(document.getElementById('if-amount').value) || 100000;
+        const id = 'INV-2026-' + (108 + state.invoices.length);
+        state.invoices.unshift({ id, client, amount, status: 'Pending', dueDate: '2026-12-15', method: 'Payment Link' });
+        addAuditLog(`Issued ${id} to ${client} for ${formatINR(amount)}`);
+        closeModal();
+        showToast(`Invoice ${id} issued`);
+        state.activeTab = 'finance';
+        render();
+      });
+    }
+
+    // =========================================================================
+    // GLOBAL SHELL LISTENERS
+    // =========================================================================
+    function openMobileSidebar() {
+      document.getElementById('sidebar').classList.remove('-translate-x-full');
+      document.getElementById('mobile-backdrop').classList.remove('hidden');
+    }
+
+    function closeMobileSidebar() {
+      document.getElementById('sidebar').classList.add('-translate-x-full');
+      document.getElementById('mobile-backdrop').classList.add('hidden');
+    }
+
+    document.getElementById('open-sidebar-btn').addEventListener('click', openMobileSidebar);
+    document.getElementById('close-sidebar-btn').addEventListener('click', closeMobileSidebar);
+    document.getElementById('mobile-backdrop').addEventListener('click', closeMobileSidebar);
+
+    document.getElementById('role-switcher').addEventListener('change', e => {
+      state.role = e.target.value;
+      showToast(`Switched view to ${ROLE_CONFIG[state.role].label}`);
+      render();
+    });
+
+    ['global-search', 'mobile-search'].forEach(id => {
+      document.getElementById(id).addEventListener('input', e => {
+        state.searchQuery = e.target.value;
+        render();
+      });
+    });
+
+    document.getElementById('quick-create-btn').addEventListener('click', () => {
+      openModal('Quick Create', `
+        <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+          <button type="button" id="qc-lead" class="flex min-h-[48px] items-center gap-3 rounded-xl border border-[#E4E4E7] bg-[#F4F4F5] p-3 text-left text-xs font-semibold text-[#18181B] hover:border-[#FF5A1F]">
+            <i data-lucide="user-plus" class="h-4 w-4 text-[#FF5A1F]"></i> New CRM Lead
+          </button>
+          <button type="button" id="qc-task" class="flex min-h-[48px] items-center gap-3 rounded-xl border border-[#E4E4E7] bg-[#F4F4F5] p-3 text-left text-xs font-semibold text-[#18181B] hover:border-[#FF5A1F]">
+            <i data-lucide="check-square" class="h-4 w-4 text-[#713BCA]"></i> New Project Task
+          </button>
+          <button type="button" id="qc-content" class="flex min-h-[48px] items-center gap-3 rounded-xl border border-[#E4E4E7] bg-[#F4F4F5] p-3 text-left text-xs font-semibold text-[#18181B] hover:border-[#FF5A1F]">
+            <i data-lucide="clapperboard" class="h-4 w-4 text-[#22C55E]"></i> New Content Item
+          </button>
+          <button type="button" id="qc-invoice" class="flex min-h-[48px] items-center gap-3 rounded-xl border border-[#E4E4E7] bg-[#F4F4F5] p-3 text-left text-xs font-semibold text-[#18181B] hover:border-[#FF5A1F]">
+            <i data-lucide="indian-rupee" class="h-4 w-4 text-[#F59E0B]"></i> New Client Invoice
+          </button>
+        </div>
+      `);
+      document.getElementById('qc-lead').addEventListener('click', openAddLeadModal);
+      document.getElementById('qc-task').addEventListener('click', openAddTaskModal);
+      document.getElementById('qc-content').addEventListener('click', openAddContentModal);
+      document.getElementById('qc-invoice').addEventListener('click', openAddInvoiceModal);
+    });
+
+    document.getElementById('notif-btn').addEventListener('click', () => {
+      document.getElementById('notif-popover').classList.toggle('hidden');
+    });
+    document.getElementById('mark-notifs-read').addEventListener('click', () => {
+      state.notifications.forEach(n => { n.unread = false; });
+      renderNotifications();
+    });
+
+    document.getElementById('help-btn').addEventListener('click', () => {
+      openModal('Hype Lab Media — Agency OS Prototype Guide', `
+        <div class="space-y-2.5 text-xs text-[#52525B]">
+          <p class="text-[#18181B]">This interactive prototype demonstrates all core modules from the BLUPRINT specification:</p>
+          <ul class="list-disc space-y-1.5 pl-4">
+            <li><strong class="text-[#18181B]">Role Switcher (bottom left):</strong> Test Super Admin, Account Manager, Creator, and the Client Approval Portal.</li>
+            <li><strong class="text-[#18181B]">CRM → Onboarding Automation:</strong> Convert the "Won" Apex SaaS lead in CRM to automatically generate a 10-step onboarding checklist.</li>
+            <li><strong class="text-[#18181B]">Content → Approval Loop:</strong> Send a script from Content Studio to the Client Approval Portal, then Approve or Request Revisions.</li>
+          </ul>
+        </div>
+      `);
+    });
+
+    document.getElementById('modal-close-btn').addEventListener('click', closeModal);
+    document.getElementById('modal-overlay').addEventListener('click', e => {
+      if (e.target.id === 'modal-overlay') closeModal();
+    });
+
+    window.addEventListener('DOMContentLoaded', render);
+  </script>
+</body>
+</html>
